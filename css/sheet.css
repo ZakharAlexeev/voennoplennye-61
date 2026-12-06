@@ -94,3 +94,17 @@
 }
 .links li{line-height:28px; word-break:break-all}
 .lk{color:var(--pencil-blue); text-underline-offset:3px}
+
+/* 6.6. Справка о месте: название крупнее, фото справа от граф 1–2 с подписью */
+.camp-name{font-size:18px}
+.camp-top{grid-template-columns:1fr 168px}
+.photo--camp{width:168px}
+.photo--camp img{width:168px; height:auto; max-height:224px; object-fit:cover}
+.photo__credit{font:11px/1.35 var(--font-print); color:var(--ink-2); margin-top:6px}
+.photo__credit .lk{color:var(--pencil-blue)}
+.stamp__lk{color:inherit; text-decoration:underline dotted; text-underline-offset:3px}
+.stamp__lk:hover{text-decoration-style:solid}
+@media (max-width:520px){
+  .camp-top{grid-template-columns:1fr}
+  .photo--camp,.photo--camp img{width:100%; max-height:none}
+}

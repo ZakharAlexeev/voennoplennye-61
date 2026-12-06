@@ -211,3 +211,22 @@ export function renderLegend(listEl, legendEl) {
     btn.setAttribute('aria-expanded', String(open));
   });
 }
+
+/** Красный карандашный обвод вокруг выбранного места (DESIGN 6.6, 8.5: сразу, без анимации).
+    Отдельный слой поверх меток и кнопок: работает и для метки в кластере, и для кнопки пути. */
+export function createPencil(map) {
+  const pane = map.createPane('pencil');
+  pane.style.zIndex = 645;
+  pane.style.pointerEvents = 'none';
+  let mark = null;
+  return {
+    show(lat, lon) {
+      this.hide();
+      mark = L.marker([lat, lon], {
+        pane: 'pencil', interactive: false, keyboard: false,
+        icon: L.icon({ iconUrl: 'img/icons/pencil-circle.svg', iconSize: [58, 58], iconAnchor: [29, 29], className: 'pencil' }),
+      }).addTo(map);
+    },
+    hide() { if (mark) { mark.remove(); mark = null; } },
+  };
+}

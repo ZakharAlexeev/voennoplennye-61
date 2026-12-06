@@ -20,6 +20,19 @@ export function renderPersonTabs(nav, person, sections, active) {
   nav.closest('.folder')?.classList.add('has-tabs');
 }
 
+/** Закладки справки о месте (DESIGN 6.5): «← Фамилия», если пришли от человека,
+    иначе «← Опись дела»; вторая — «Справка о лагере» (активна). */
+export function renderCampTabs(nav, camp, person) {
+  const back = person
+    ? `<a class="tab tab--back" href="#/person/${esc(person.id)}">← ${esc(person.surname)}</a>`
+    : `<a class="tab tab--back" href="#/">← Опись дела</a>`;
+  const here = person ? `#/person/${esc(person.id)}/camp/${esc(camp.id)}` : `#/camp/${esc(camp.id)}`;
+  nav.innerHTML = back +
+    `<a class="tab is-active" href="${here}" aria-current="page">Справка о лагере</a>`;
+  nav.hidden = false;
+  nav.closest('.folder')?.classList.add('has-tabs');
+}
+
 /** Убирает закладки (опись). */
 export function clearTabs(nav) {
   nav.innerHTML = '';

@@ -115,6 +115,7 @@ SERVICE_COLUMNS = {"n": "№", "name": "ФИО", "photo": "Фото"}
 CAMP_COLUMNS = {
     "A": "id", "B": "name", "C": "altNames", "D": "type", "E": "location",
     "F": "lat", "G": "lon", "H": "description", "I": "photo", "J": "sources",
+    "K": "photoCredit",   # подпись к фото: что на снимке, автор, лицензия, ссылка
 }
 # Столбцы листа «Перемещения» (ТЗ 3.3)
 MOVE_COLUMNS = {"A": "person", "B": "order", "C": "camp", "D": "period",
@@ -329,6 +330,8 @@ def read_camps(ws):
         c["lat"], c["lon"] = lat, lon
         if c["photo"] and not (ROOT / "img" / "camps" / c["photo"]).exists():
             warn(f"{where}: фото «{c['photo']}» не найдено в img/camps/.")
+        if c["photo"] and not c["photoCredit"]:
+            warn(f"{where}: у фото «{c['photo']}» нет подписи (столбец K) — для снимков под лицензией CC автор и лицензия обязательны.")
         c["people"] = []
         camps.append(c)
 

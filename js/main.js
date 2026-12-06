@@ -5,14 +5,17 @@
      #/                       — внутренняя опись;
      #/person/{id}            — лист «Сведения о военнопленном»;
      #/person/{id}/{раздел}   — лист раздела (закладка);
-     #/camp/{id}              — справка о месте (этап 4).
+     #/camp/{id}              — справка о месте (вариант А, DESIGN 6.6);
+     #/person/{id}/camp/{id}  — та же справка, открытая от человека: его путь остаётся,
+                                закладка «← Фамилия» ведёт назад к нему.
    ========================================================================== */
 
 import { loadData } from './data.js';
-import { createMap, addScale, addCampMarkers, bindZoomButtons, renderLegend } from './map.js';
+import { createMap, addScale, addCampMarkers, bindZoomButtons, renderLegend, createPencil } from './map.js';
 import { renderOpis } from './opis.js';
 import { renderSummary, renderSection } from './person.js';
-import { renderPersonTabs, clearTabs } from './tabs.js';
+import { renderPersonTabs, renderCampTabs, clearTabs } from './tabs.js';
+import { renderCamp } from './camp.js';
 import { createRoute } from './route.js';
 import { raggedEdges } from './paper.js';
 
@@ -21,9 +24,10 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = window.matchMedia('(max-width: 1023px)');
 const EASE_IN = 'cubic-bezier(.2,.7,.2,1)';
 
-/** Разбор адреса: { view, id, section }. */
+/** Разбор адреса: { view, id, section } или { view:'camp', id, from }. */
 function parseHash() {
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+  if (parts[0] === 'person' && parts[1] && parts[2] === 'camp' && parts[3]) return { view: 'camp', id: parts[3], from: parts[1] };
   if (parts[0] === 'person' && parts[1]) return { view: 'person', id: parts[1], section: parts[2] || 'summary' };
   if (parts[0] === 'camp' && parts[1]) return { view: 'camp', id: parts[1] };
   return { view: 'opis' };
@@ -60,11 +64,17 @@ async function start() {
 
   const content = $('sheet-content');
   const tabs = $('tabs');
-  const markers = addCampMarkers(map, data.camps, campId => { location.hash = `#/camp/${campId}`; });
+  const pencil = createPencil(map);
+  // Справка о месте; если открыт человек (или справка от него), путь остаётся на схеме
+  const openCamp = campId => {
+    const pid = state.view === 'person' ? state.id : state.from;
+    location.hash = pid ? `#/person/${pid}/camp/${campId}` : `#/camp/${campId}`;
+  };
+  const markers = addCampMarkers(map, data.camps, openCamp);
 
   // Путь человека на схеме; наведение на кнопку подсвечивает пункт графы 5
   const route = createRoute(map, markers, {
-    onOpenCamp: id => { location.hash = `#/camp/${id}`; },
+    onOpenCamp: openCamp,
     onHover: orders => {
       content.querySelectorAll('.route__item').forEach(li =>
         li.classList.toggle('is-hot', !!orders && orders.includes(Number(li.dataset.order))));
@@ -80,13 +90,14 @@ async function start() {
     if (li && !li.contains(e.relatedTarget)) route.highlight(null);
   });
 
-  // Клик по пустому месту затемнённой схемы — назад к описи (ТЗ 4.6)
-  map.on('click', () => { if (state.view === 'person') location.hash = '#/'; });
-
-  // Esc — шаг назад: с листа человека к описи
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && state.view === 'person') location.hash = '#/';
-  });
+  // Шаг назад: со справки — к человеку, от которого пришли (или к описи), с листа человека — к описи
+  const back = () => {
+    if (state.view === 'camp') location.hash = state.from ? `#/person/${state.from}` : '#/';
+    else if (state.view === 'person') location.hash = '#/';
+  };
+  // Клик по пустому месту схемы и Esc — шаг назад (ТЗ 4.6)
+  map.on('click', back);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
 
   /* ---------- переходы между листами ---------- */
 
@@ -94,14 +105,17 @@ async function start() {
   let opisScroll = 0;
 
   function showOpis(prev) {
+    pencil.hide();
     route.clear();
     clearTabs(tabs);
     renderOpis(content, data.people);
     content.scrollTop = opisScroll;
-    if (prev?.view === 'person') {
+    const fromId = prev?.view === 'person' ? prev.id : prev?.from;
+    if (prev?.view === 'camp') play(content, [{ opacity: 0 }, { opacity: 1 }], 300);
+    if (fromId) {
       // карта остаётся там, где её оставили (решение автора: без перелёта к начальному виду)
       // строка этого человека 1,5 с держит галочку, затем гаснет (DESIGN 6.1)
-      const row = content.querySelector(`.opis__row[data-id="${CSS.escape(prev.id)}"]`);
+      const row = content.querySelector(`.opis__row[data-id="${CSS.escape(fromId)}"]`);
       if (row) {
         row.classList.add('is-recent');
         row.focus({ preventScroll: true });
@@ -119,7 +133,10 @@ async function start() {
     if (!p || (next.section !== 'summary' && !section)) { location.replace('#/'); return; }
 
     if (prev.view === 'opis') opisScroll = content.scrollTop;
-    const samePerson = prev.view === 'person' && prev.id === p.id;
+    pencil.hide();
+    // тот же человек: смена закладки или возврат со справки, открытой от него
+    const samePerson = (prev.view === 'person' && prev.id === p.id) ||
+                       (prev.view === 'camp' && prev.from === p.id && route.person === p);
 
     if (section) renderSection(content, p, section);
     else renderSummary(content, p, data.campById);
@@ -127,6 +144,7 @@ async function start() {
     renderPersonTabs(tabs, p, data.sections, next.section);
 
     if (samePerson) {
+      if (prev.view === 'camp') play(tabs, [{ opacity: 0 }, { opacity: 1 }], 200);
       // закладка: новый лист кладётся поверх (DESIGN 8.4)
       play(content, [{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 200);
     } else {
@@ -143,15 +161,44 @@ async function start() {
     document.title = `${p.surname} ${p.given} — военнопленные 61-й стрелковой дивизии`;
   }
 
+  /** Справка о месте (вариант А): лист кладётся поверх, как закладка (DESIGN 8.5 → 8.4). */
+  function showCamp(next, prev) {
+    const camp = data.campById.get(next.id);
+    const person = next.from ? data.personById.get(next.from) : null;
+    if (!camp || (next.from && !person)) { location.replace(person ? `#/person/${person.id}` : '#/'); return; }
+
+    if (prev.view === 'opis') opisScroll = content.scrollTop;
+    renderCamp(content, camp, data.personById);
+    content.scrollTop = 0;
+    renderCampTabs(tabs, camp, person);
+
+    // путь человека остаётся; без человека — схема без пути, карта на месте
+    if (person) route.show(person, data.campById, { animate: !reduceMotion.matches });
+    else route.clear();
+    if (camp.lat != null && camp.lon != null) pencil.show(camp.lat, camp.lon);
+    else pencil.hide();
+
+    const sameSheet = prev.view === 'camp' || (prev.view === 'person' && person && prev.id === person.id);
+    if (sameSheet) {
+      play(content, [{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 200);
+      play(tabs, [{ opacity: 0 }, { opacity: 1 }], 200);
+    } else {
+      play(content, [{ transform: 'translate(30px,12px) rotate(1.5deg)', opacity: 0 },
+                     { transform: 'none', opacity: 1 }], 350);
+      const from = narrow.matches ? 'translateY(100%)' : 'translateX(-100%)';
+      tabs.querySelectorAll('.tab').forEach((t, i) =>
+        play(t, [{ transform: from }, { transform: 'none' }], 250, 150 + i * 25));
+    }
+    $('sheet').focus({ preventScroll: true });
+    document.title = `${camp.name} — военнопленные 61-й стрелковой дивизии`;
+  }
+
   function onRoute() {
     const next = parseHash();
     const prev = state;
-    if (next.view === 'camp') {                // справка о месте — этап 4
-      if (!prev.view) { state = { view: 'opis' }; showOpis(prev); }
-      return;
-    }
     state = next;
     if (next.view === 'person') showPerson(next, prev);
+    else if (next.view === 'camp') showCamp(next, prev);
     else if (prev.view !== 'opis') showOpis(prev);
   }
 
