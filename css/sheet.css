@@ -6,7 +6,7 @@
 .sheet__loading{font:italic 16px var(--font-print); color:var(--ink-grey)}
 
 /* --- Заголовок бланка вразрядку --- */
-.form-head{text-align:center; margin:6px 0 14px}
+.form-head{text-align:center; margin:6px 0 14px; padding:0 44px}  /* по бокам — место под номер листа */
 .form-title{font:700 21px/1.2 var(--font-print); letter-spacing:.32em; text-transform:uppercase;
   margin-right:-.32em /* компенсируем разрядку после последней буквы */}
 .form-subtitle{font:italic 16px/1.3 var(--font-print)}
@@ -47,3 +47,50 @@
 /* после возврата из листа галочка гаснет за 0,4 с */
 .opis__row.is-fading{transition:background-color 400ms var(--ease-out)}
 .opis__row.is-fading::before{transition:opacity 400ms var(--ease-out)}
+
+/* ==========================================================================
+   6.2–6.4. Лист человека: «Сведения» и листы разделов
+   ========================================================================== */
+
+/* Номер листа — синий карандашный кружок справа вверху */
+.sheet-no{
+  position:absolute; top:14px; right:22px; width:36px; height:36px;
+  display:grid; place-items:center; border:1.5px solid var(--pencil-blue); border-radius:50%;
+  font:22px/1 var(--font-hand); color:var(--pencil-blue); transform:rotate(-8deg);
+}
+.form-short{font-size:15px; line-height:1.4; color:var(--ink-2); margin-top:4px}
+
+/* Графа: печатный ярлык, под ним машинописный ответ */
+.field{margin-top:12px}
+.field__label{font:15px/1.3 var(--font-print); color:var(--ink-2); margin-bottom:6px}
+.field__value{white-space:normal}
+.field__value.is-empty,.is-grey{color:var(--ink-grey)}
+.field--liberation .field__label{color:var(--liberation)}
+.fio__surname{font-size:19px}
+
+/* Шапка: графы 1–2 слева, место для фото справа */
+.person-top{display:grid; grid-template-columns:1fr 96px; column-gap:16px; align-items:start}
+.photo{margin:12px 0 0; width:96px}
+.photo img{display:block; width:96px; height:128px; object-fit:cover;
+  filter:sepia(.35) contrast(.95); border:1px solid var(--frame-2); padding:4px; background:#EDE3CB}
+.photo--empty img{height:122px; filter:none; border:0; padding:0; background:none}
+
+/* 6.3. Список пути (графа 5) */
+.route{counter-reset:none}
+.route__item{display:grid; grid-template-columns:28px 1fr; transition:background-color 120ms var(--ease-in)}
+.route__n{color:var(--ribbon-red)}
+.route__link{color:inherit; text-decoration:underline dotted var(--ink-2); text-underline-offset:4px}
+.route__link:hover{text-decoration-style:solid}
+.route__item:hover,.route__item.is-hot{background:rgba(176,48,42,.10)}
+.route__item.is-unplaced,.route__item.is-unplaced .route__n{color:var(--ink-grey)}
+.route__item.is-unplaced:hover{background:none}
+
+/* 6.10. Фиолетовый штамп (архивные шифры) и ссылки «Память народа» */
+.stamps{display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:4px 0 6px 3px}
+.stamp{
+  border:2px solid var(--stamp-violet); outline:1px solid var(--stamp-violet); outline-offset:2px;
+  font-size:15px; line-height:1.6; padding:4px 12px; color:var(--stamp-violet);
+  transform:rotate(-.8deg); opacity:.92;
+}
+.links li{line-height:28px; word-break:break-all}
+.lk{color:var(--pencil-blue); text-underline-offset:3px}

@@ -91,8 +91,35 @@
   background:url(../img/texture/sheet-aging.png) 0 0/100% 100%;
 }
 
-/* --- Закладки (наполняются на этапе 3) --- */
-.tabs{position:absolute; top:42px; left:calc(100% - 4px); width:145px}
+/* --- Закладки (6.5): картонные полоски из-под правого края листа --- */
+.sheet--form{z-index:2}
+.stack{position:absolute; inset:0; z-index:1; pointer-events:none}
+.tabs{
+  position:absolute; z-index:0; top:37px; left:calc(100% - 4px); width:157px;
+  display:flex; flex-direction:column; gap:6px;
+}
+.tabs[hidden]{display:none}
+.tab{
+  display:flex; align-items:center; height:44px; padding-left:16px; flex:none;
+  background:url(../img/texture/wear.png), url(../img/texture/paper.png) var(--paper-tab);
+  background-size:256px,384px;
+  border-radius:0 6px 6px 0;
+  box-shadow:1px 2px 3px rgba(0,0,0,.55), inset -2px -2px 0 rgba(60,40,15,.18);
+  font:16px/1.2 var(--font-print); color:var(--ink); text-decoration:none; white-space:nowrap;
+  transition:transform 120ms var(--ease-in);
+}
+.tab:hover{transform:translateX(4px)}
+.tab--back{margin-bottom:14px}
+/* активная — цвета листа, полужирная, выдвинута на 8 px под лист */
+.tab.is-active{background:url(../img/texture/paper.png) var(--paper); background-size:384px;
+  font-weight:700; padding-left:22px; margin-left:-8px; width:calc(100% + 8px)}
+.tab.is-active:hover{transform:none}
+/* невысокий экран — закладки плотнее */
+@media (max-height:760px) and (min-width:1024px){
+  .tabs{top:22px; gap:4px}
+  .tab{height:38px}
+  .tab--back{margin-bottom:8px}
+}
 
 /* ==========================================================================
    Планшет (768–1023 px): лист-бланк 40 %, закладки — полосой над листом
@@ -100,6 +127,18 @@
 @media (max-width:1023px){
   :root{ --form-w:40%; --tabs-room:calc(2.4vw + 6px) }
   .tie--right{display:none}
+  /* закладки — полосой по верхнему краю листа-бланка, листается вбок */
+  .tabs{
+    top:12px; left:auto; right:-6px; width:var(--form-w); z-index:3;
+    flex-direction:row; gap:4px; overflow-x:auto; scrollbar-width:none; padding:0 6px;
+  }
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{border-radius:6px 6px 0 0; padding:0 12px; box-shadow:0 -1px 2px rgba(0,0,0,.4)}
+  .tab--back{margin:0 6px 0 0}
+  .tab:hover{transform:none}
+  .tab.is-active{margin-left:0; width:auto; padding:0 12px}
+  .has-tabs .sheet--form{top:56px}
+  .has-tabs .stack__sheet--1{top:58px} .has-tabs .stack__sheet--2{top:60px}
 }
 
 /* ==========================================================================
@@ -110,4 +149,7 @@
   .folder::before,.folder__front,.tie,.fold,.stack{display:none}
   .sheet--map{inset:0 0 50% 0; box-shadow:none}
   .sheet--form{inset:50% 0 0 0; width:auto}
+  /* закладки — полосой над листом (шторка будет на этапе 5) */
+  .tabs{top:50%; right:0; width:100%}
+  .has-tabs .sheet--form{top:calc(50% + 46px)}
 }

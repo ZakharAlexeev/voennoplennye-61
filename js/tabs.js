@@ -1,0 +1,28 @@
+/* ==========================================================================
+   Закладки справа от листа (DESIGN.md, 6.5). Это ссылки: адрес
+   #/person/{id} — «Сведения», #/person/{id}/{раздел} — лист раздела.
+   ========================================================================== */
+
+import { esc } from './data.js';
+
+/** Рисует закладки человека; active — ключ раздела или 'summary'. */
+export function renderPersonTabs(nav, person, sections, active) {
+  const base = `#/person/${esc(person.id)}`;
+  const tab = (href, label, key) => {
+    const cur = key === active;
+    return `<a class="tab${cur ? ' is-active' : ''}" href="${href}"${cur ? ' aria-current="page"' : ''}>${esc(label)}</a>`;
+  };
+  nav.innerHTML =
+    `<a class="tab tab--back" href="#/">← Опись дела</a>` +
+    tab(base, 'Сведения', 'summary') +
+    sections.map(s => tab(`${base}/${esc(s.key)}`, s.title, s.key)).join('');
+  nav.hidden = false;
+  nav.closest('.folder')?.classList.add('has-tabs');
+}
+
+/** Убирает закладки (опись). */
+export function clearTabs(nav) {
+  nav.innerHTML = '';
+  nav.hidden = true;
+  nav.closest('.folder')?.classList.remove('has-tabs');
+}
