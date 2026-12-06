@@ -1,0 +1,1295 @@
+[
+ {
+  "id": "rog",
+  "name": "Район окружения под Рогачёвом",
+  "altNames": [],
+  "type": "место пленения",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "gorshenin",
+    "name": "Горшенин Иван Александрович",
+    "period": "15.08 или 18.08.1941",
+    "order": 1
+   },
+   {
+    "id": "zabrodin",
+    "name": "Забродин Александр Николаевич",
+    "period": "18.08.1941",
+    "order": 1
+   },
+   {
+    "id": "kadetov",
+    "name": "Кадетов Фёдор Дмитриевич",
+    "period": "17-18.08.1941",
+    "order": 1
+   },
+   {
+    "id": "kiryanov",
+    "name": "Кирьянов Павел Михайлович",
+    "period": "18.07.1941",
+    "order": 1
+   },
+   {
+    "id": "kostrov",
+    "name": "Костров Пётр Степанович",
+    "period": "18.08.1941",
+    "order": 1
+   },
+   {
+    "id": "mitrokhin",
+    "name": "Митрохин Иван Степанович",
+    "period": "18.08.1941",
+    "order": 1
+   },
+   {
+    "id": "mikheev",
+    "name": "Михеев Пётр Григорьевич",
+    "period": "17.08.1941",
+    "order": 1
+   },
+   {
+    "id": "pivovarov",
+    "name": "Пивоваров Николай Александрович",
+    "period": "18.08.1941",
+    "order": 1
+   },
+   {
+    "id": "pirozhkov",
+    "name": "Пирожков Семён Степанович",
+    "period": "20.08.1941",
+    "order": 1
+   },
+   {
+    "id": "popov",
+    "name": "Попов Иван Иванович",
+    "period": "18.08.1941",
+    "order": 1
+   }
+  ]
+ },
+ {
+  "id": "starodub",
+  "name": "Стародубский район",
+  "altNames": [],
+  "type": "место пленения",
+  "location": "Стародубский р-н Орловской обл.",
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kholodkov",
+    "name": "Холодков Василий Григорьевич",
+    "period": "23.03.1942",
+    "order": 1
+   }
+  ]
+ },
+ {
+  "id": "rogachev",
+  "name": "Рогачёв",
+  "altNames": [],
+  "type": "лагерь",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kostrov",
+    "name": "Костров Пётр Степанович",
+    "period": null,
+    "order": 2
+   },
+   {
+    "id": "popov",
+    "name": "Попов Иван Иванович",
+    "period": null,
+    "order": 2
+   }
+  ]
+ },
+ {
+  "id": "mogilev",
+  "name": "Могилёв",
+  "altNames": [],
+  "type": "лагерь",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kostrov",
+    "name": "Костров Пётр Степанович",
+    "period": null,
+    "order": 3
+   }
+  ]
+ },
+ {
+  "id": "zhlobin",
+  "name": "Жлобин",
+  "altNames": [],
+  "type": "лагерь",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "mitrokhin",
+    "name": "Митрохин Иван Степанович",
+    "period": null,
+    "order": 2
+   }
+  ]
+ },
+ {
+  "id": "bobruisk",
+  "name": "Бобруйск",
+  "altNames": [],
+  "type": "лагерь",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kiryanov",
+    "name": "Кирьянов Павел Михайлович",
+    "period": null,
+    "order": 3
+   },
+   {
+    "id": "mitrokhin",
+    "name": "Митрохин Иван Степанович",
+    "period": null,
+    "order": 3
+   },
+   {
+    "id": "mikheev",
+    "name": "Михеев Пётр Григорьевич",
+    "period": "6 мес.",
+    "order": 2
+   },
+   {
+    "id": "pirozhkov",
+    "name": "Пирожков Семён Степанович",
+    "period": null,
+    "order": 2
+   },
+   {
+    "id": "popov",
+    "name": "Попов Иван Иванович",
+    "period": null,
+    "order": 3
+   },
+   {
+    "id": "kholodkov",
+    "name": "Холодков Василий Григорьевич",
+    "period": null,
+    "order": 3
+   }
+  ]
+ },
+ {
+  "id": "borisov",
+  "name": "Борисов",
+  "altNames": [],
+  "type": "лагерь",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "zabrodin",
+    "name": "Забродин Александр Николаевич",
+    "period": null,
+    "order": 2
+   },
+   {
+    "id": "kostrov",
+    "name": "Костров Пётр Степанович",
+    "period": null,
+    "order": 4
+   }
+  ]
+ },
+ {
+  "id": "minsk",
+  "name": "Минск",
+  "altNames": [],
+  "type": "лагерь",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "pivovarov",
+    "name": "Пивоваров Николай Александрович",
+    "period": null,
+    "order": 4
+   }
+  ]
+ },
+ {
+  "id": "gomel",
+  "name": "Гомель",
+  "altNames": [],
+  "type": "лагерь",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "pivovarov",
+    "name": "Пивоваров Николай Александрович",
+    "period": null,
+    "order": 3
+   }
+  ]
+ },
+ {
+  "id": "baranovichi",
+  "name": "Барановичи",
+  "altNames": [],
+  "type": "лагерь",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kholodkov",
+    "name": "Холодков Василий Григорьевич",
+    "period": null,
+    "order": 4
+   }
+  ]
+ },
+ {
+  "id": "starodub_prison",
+  "name": "Стародубская тюрьма",
+  "altNames": [],
+  "type": "тюрьма",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kholodkov",
+    "name": "Холодков Василий Григорьевич",
+    "period": null,
+    "order": 2
+   }
+  ]
+ },
+ {
+  "id": "ostrov_maz",
+  "name": "Остров-Мазовецкий",
+  "altNames": [],
+  "type": "лагерь",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "zabrodin",
+    "name": "Забродин Александр Николаевич",
+    "period": null,
+    "order": 3
+   },
+   {
+    "id": "mikheev",
+    "name": "Михеев Пётр Григорьевич",
+    "period": "1 год",
+    "order": 3
+   },
+   {
+    "id": "pirozhkov",
+    "name": "Пирожков Семён Степанович",
+    "period": null,
+    "order": 3
+   },
+   {
+    "id": "popov",
+    "name": "Попов Иван Иванович",
+    "period": null,
+    "order": 4
+   }
+  ]
+ },
+ {
+  "id": "yaroslav",
+  "name": "Ярослав",
+  "altNames": [],
+  "type": "лагерь",
+  "location": "Польша",
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "gorshenin",
+    "name": "Горшенин Иван Александрович",
+    "period": null,
+    "order": 2
+   },
+   {
+    "id": "kostrov",
+    "name": "Костров Пётр Степанович",
+    "period": null,
+    "order": 5
+   }
+  ]
+ },
+ {
+  "id": "zamostye",
+  "name": "Замостье",
+  "altNames": [],
+  "type": "лагерь",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "popov",
+    "name": "Попов Иван Иванович",
+    "period": null,
+    "order": 5
+   }
+  ]
+ },
+ {
+  "id": "svkrest",
+  "name": "Святой Крест",
+  "altNames": [],
+  "type": "лагерь",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "popov",
+    "name": "Попов Иван Иванович",
+    "period": null,
+    "order": 6
+   }
+  ]
+ },
+ {
+  "id": "s308",
+  "name": "Шталаг 308 (VIII E) Нойгаммер",
+  "altNames": [
+   "Нойгаммер",
+   "VIII E",
+   "Свентошув"
+  ],
+  "type": "шталаг",
+  "location": "Нойгаммер, Силезия (ныне Свентошув, Польша)",
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "gorshenin",
+    "name": "Горшенин Иван Александрович",
+    "period": null,
+    "order": 3
+   },
+   {
+    "id": "zabrodin",
+    "name": "Забродин Александр Николаевич",
+    "period": null,
+    "order": 4
+   },
+   {
+    "id": "kostrov",
+    "name": "Костров Пётр Степанович",
+    "period": "с ноября 1941 г.",
+    "order": 6
+   },
+   {
+    "id": "mitrokhin",
+    "name": "Митрохин Иван Степанович",
+    "period": null,
+    "order": 5
+   }
+  ]
+ },
+ {
+  "id": "s8b",
+  "name": "Шталаг VIII B Ламсдорф",
+  "altNames": [
+   "Ламсдорф"
+  ],
+  "type": "шталаг",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "zabrodin",
+    "name": "Забродин Александр Николаевич",
+    "period": null,
+    "order": 5
+   }
+  ]
+ },
+ {
+  "id": "s18d",
+  "name": "Шталаг XVIII D Марибор",
+  "altNames": [
+   "Марибор"
+  ],
+  "type": "шталаг",
+  "location": "Югославия (по документам)",
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "gorshenin",
+    "name": "Горшенин Иван Александрович",
+    "period": null,
+    "order": 4
+   }
+  ]
+ },
+ {
+  "id": "s18b",
+  "name": "Шталаг XVIII B Шпиталь",
+  "altNames": [
+   "Шпиталь"
+  ],
+  "type": "шталаг",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "gorshenin",
+    "name": "Горшенин Иван Александрович",
+    "period": "с 20.03.1942",
+    "order": 5
+   },
+   {
+    "id": "mitrokhin",
+    "name": "Митрохин Иван Степанович",
+    "period": null,
+    "order": 6
+   }
+  ]
+ },
+ {
+  "id": "l307",
+  "name": "Лагерь 307",
+  "altNames": [],
+  "type": "лагерь",
+  "location": "Восточная Пруссия (по документам)",
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kiryanov",
+    "name": "Кирьянов Павел Михайлович",
+    "period": null,
+    "order": 4
+   }
+  ]
+ },
+ {
+  "id": "s10d",
+  "name": "Шталаг X D Ветцендорф",
+  "altNames": [
+   "Ветцендорф"
+  ],
+  "type": "шталаг",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kiryanov",
+    "name": "Кирьянов Павел Михайлович",
+    "period": null,
+    "order": 5
+   }
+  ]
+ },
+ {
+  "id": "torn",
+  "name": "Торн",
+  "altNames": [],
+  "type": "лагерь",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "mikheev",
+    "name": "Михеев Пётр Григорьевич",
+    "period": "8 мес.",
+    "order": 4
+   }
+  ]
+ },
+ {
+  "id": "stargard",
+  "name": "Штаргард (II D)",
+  "altNames": [
+   "II D"
+  ],
+  "type": "шталаг",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "mikheev",
+    "name": "Михеев Пётр Григорьевич",
+    "period": "10 мес.",
+    "order": 5
+   }
+  ]
+ },
+ {
+  "id": "s303",
+  "name": "Шталаг 303",
+  "altNames": [],
+  "type": "шталаг",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": []
+ },
+ {
+  "id": "muhlberg",
+  "name": "Мюльберг-на-Эльбе",
+  "altNames": [
+   "Мюльберг"
+  ],
+  "type": "лагерь",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "pivovarov",
+    "name": "Пивоваров Николай Александрович",
+    "period": "с 17.10.1941",
+    "order": 5
+   }
+  ]
+ },
+ {
+  "id": "s11c",
+  "name": "Шталаг XI C Берген-Бельзен",
+  "altNames": [
+   "Берген-Бельзен"
+  ],
+  "type": "шталаг",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "pirozhkov",
+    "name": "Пирожков Семён Степанович",
+    "period": "с октября 1941 г.",
+    "order": 4
+   }
+  ]
+ },
+ {
+  "id": "s11b",
+  "name": "Шталаг XI B",
+  "altNames": [],
+  "type": "шталаг",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "pirozhkov",
+    "name": "Пирожков Семён Степанович",
+    "period": "с апреля 1943 г.",
+    "order": 5
+   }
+  ]
+ },
+ {
+  "id": "schneidemuhl",
+  "name": "Шнайдемюль",
+  "altNames": [],
+  "type": "лагерь",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "pirozhkov",
+    "name": "Пирожков Семён Степанович",
+    "period": null,
+    "order": 6
+   }
+  ]
+ },
+ {
+  "id": "hammelburg",
+  "name": "Хаммельбург",
+  "altNames": [],
+  "type": "лагерь",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "popov",
+    "name": "Попов Иван Иванович",
+    "period": null,
+    "order": 7
+   }
+  ]
+ },
+ {
+  "id": "s17a",
+  "name": "Шталаг XVII A",
+  "altNames": [],
+  "type": "шталаг",
+  "location": "Австрия (по документам)",
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kholodkov",
+    "name": "Холодков Василий Григорьевич",
+    "period": null,
+    "order": 5
+   }
+  ]
+ },
+ {
+  "id": "hohenbruck",
+  "name": "Гогенбрюк",
+  "altNames": [],
+  "type": "место работ",
+  "location": "Австрия (по документам)",
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "gorshenin",
+    "name": "Горшенин Иван Александрович",
+    "period": "с марта 1942 по март 1945 г.",
+    "order": 6
+   }
+  ]
+ },
+ {
+  "id": "kunzendorf",
+  "name": "Рабочая команда, Кунцендорф под Бреслау",
+  "altNames": [
+   "Кунцендорф"
+  ],
+  "type": "рабочая команда",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "zabrodin",
+    "name": "Забродин Александр Николаевич",
+    "period": "с июля 1942 г. до января 1945 г.",
+    "order": 6
+   }
+  ]
+ },
+ {
+  "id": "kiel1267",
+  "name": "Рабочая команда № 1267, Киль",
+  "altNames": [
+   "Киль"
+  ],
+  "type": "рабочая команда",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kiryanov",
+    "name": "Кирьянов Павел Михайлович",
+    "period": "с 11.03.1942",
+    "order": 6
+   }
+  ]
+ },
+ {
+  "id": "l3031",
+  "name": "Рабочая команда, лагерь № 3031",
+  "altNames": [
+   "Лагерь № 3031"
+  ],
+  "type": "рабочая команда",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kostrov",
+    "name": "Костров Пётр Степанович",
+    "period": null,
+    "order": 7
+   }
+  ]
+ },
+ {
+  "id": "stettin",
+  "name": "Рабочий лагерь в Штеттине",
+  "altNames": [
+   "Штеттин"
+  ],
+  "type": "рабочая команда",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "mikheev",
+    "name": "Михеев Пётр Григорьевич",
+    "period": null,
+    "order": 6
+   }
+  ]
+ },
+ {
+  "id": "anklam",
+  "name": "Под Анкламом",
+  "altNames": [
+   "Анклам"
+  ],
+  "type": "место работ",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "mikheev",
+    "name": "Михеев Пётр Григорьевич",
+    "period": null,
+    "order": 7
+   }
+  ]
+ },
+ {
+  "id": "kapfenberg",
+  "name": "Капфенберг",
+  "altNames": [],
+  "type": "место работ",
+  "location": "Австрия (по документам)",
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "mitrokhin",
+    "name": "Митрохин Иван Степанович",
+    "period": "с февраля 1942 г.",
+    "order": 7
+   }
+  ]
+ },
+ {
+  "id": "regensburg",
+  "name": "Рабочая команда у г. Регенсбург",
+  "altNames": [
+   "Регенсбург"
+  ],
+  "type": "рабочая команда",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "popov",
+    "name": "Попов Иван Иванович",
+    "period": "с июня 1942 г.",
+    "order": 8
+   }
+  ]
+ },
+ {
+  "id": "nurnberg",
+  "name": "Нюрнберг",
+  "altNames": [],
+  "type": "место работ",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "popov",
+    "name": "Попов Иван Иванович",
+    "period": null,
+    "order": 9
+   }
+  ]
+ },
+ {
+  "id": "erlangen",
+  "name": "Эрланген",
+  "altNames": [],
+  "type": "место работ",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "popov",
+    "name": "Попов Иван Иванович",
+    "period": null,
+    "order": 10
+   }
+  ]
+ },
+ {
+  "id": "vienna",
+  "name": "Рабочая команда в Вене",
+  "altNames": [
+   "Вена"
+  ],
+  "type": "рабочая команда",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kholodkov",
+    "name": "Холодков Василий Григорьевич",
+    "period": null,
+    "order": 6
+   }
+  ]
+ },
+ {
+  "id": "illmitz",
+  "name": "Ильмиц",
+  "altNames": [],
+  "type": "место работ",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kholodkov",
+    "name": "Холодков Василий Григорьевич",
+    "period": "с декабря 1943 г.",
+    "order": 7
+   }
+  ]
+ },
+ {
+  "id": "gosp_bobruisk",
+  "name": "Госпиталь под Бобруйском",
+  "altNames": [],
+  "type": "госпиталь / лазарет",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kiryanov",
+    "name": "Кирьянов Павел Михайлович",
+    "period": null,
+    "order": 2
+   }
+  ]
+ },
+ {
+  "id": "laz_gomel",
+  "name": "Лазарет в Гомельской обл.",
+  "altNames": [],
+  "type": "госпиталь / лазарет",
+  "location": "Гомельская обл.",
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "pivovarov",
+    "name": "Пивоваров Николай Александрович",
+    "period": null,
+    "order": 2
+   }
+  ]
+ },
+ {
+  "id": "g112_gomel",
+  "name": "Немецкий госпиталь № 112, Гомель",
+  "altNames": [],
+  "type": "госпиталь / лазарет",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kadetov",
+    "name": "Кадетов Фёдор Дмитриевич",
+    "period": null,
+    "order": 2
+   }
+  ]
+ },
+ {
+  "id": "g112_chernigov",
+  "name": "Немецкий госпиталь № 112, Чернигов",
+  "altNames": [],
+  "type": "госпиталь / лазарет",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kadetov",
+    "name": "Кадетов Фёдор Дмитриевич",
+    "period": null,
+    "order": 3
+   }
+  ]
+ },
+ {
+  "id": "g112_novozybkov",
+  "name": "Немецкий госпиталь № 112, Новозыбков",
+  "altNames": [],
+  "type": "госпиталь / лазарет",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kadetov",
+    "name": "Кадетов Фёдор Дмитриевич",
+    "period": null,
+    "order": 4
+   }
+  ]
+ },
+ {
+  "id": "g112_lyudinovo",
+  "name": "Немецкий госпиталь № 112, Людиново",
+  "altNames": [],
+  "type": "госпиталь / лазарет",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kadetov",
+    "name": "Кадетов Фёдор Дмитриевич",
+    "period": null,
+    "order": 5
+   }
+  ]
+ },
+ {
+  "id": "g112_zhizdra",
+  "name": "Немецкий госпиталь № 112, Жиздра",
+  "altNames": [],
+  "type": "госпиталь / лазарет",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kadetov",
+    "name": "Кадетов Фёдор Дмитриевич",
+    "period": null,
+    "order": 6
+   }
+  ]
+ },
+ {
+  "id": "g112_bryansk",
+  "name": "Немецкий госпиталь № 112, Брянск",
+  "altNames": [],
+  "type": "госпиталь / лазарет",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kadetov",
+    "name": "Кадетов Фёдор Дмитриевич",
+    "period": null,
+    "order": 7
+   }
+  ]
+ },
+ {
+  "id": "g112_orel",
+  "name": "Немецкий госпиталь № 112, Орёл",
+  "altNames": [],
+  "type": "госпиталь / лазарет",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kadetov",
+    "name": "Кадетов Фёдор Дмитриевич",
+    "period": "около года",
+    "order": 8
+   }
+  ]
+ },
+ {
+  "id": "village15",
+  "name": "Деревня в 15 км от фронта",
+  "altNames": [],
+  "type": "госпиталь / лазарет",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kadetov",
+    "name": "Кадетов Фёдор Дмитриевич",
+    "period": null,
+    "order": 9
+   }
+  ]
+ },
+ {
+  "id": "poland",
+  "name": "Польша (место не указано)",
+  "altNames": [],
+  "type": "лагерь",
+  "location": "Польша",
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "mitrokhin",
+    "name": "Митрохин Иван Степанович",
+    "period": null,
+    "order": 4
+   }
+  ]
+ },
+ {
+  "id": "eichstatt",
+  "name": "Под Айхштеттом",
+  "altNames": [
+   "Айхштетт"
+  ],
+  "type": "место освобождения",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "popov",
+    "name": "Попов Иван Иванович",
+    "period": "25.04.1945",
+    "order": 11
+   }
+  ]
+ },
+ {
+  "id": "klagenfurt",
+  "name": "Под Клагенфуртом",
+  "altNames": [
+   "Клагенфурт"
+  ],
+  "type": "место освобождения",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "mitrokhin",
+    "name": "Митрохин Иван Степанович",
+    "period": "начало мая 1945 г.",
+    "order": 8
+   }
+  ]
+ },
+ {
+  "id": "bolkhov",
+  "name": "Болховское направление",
+  "altNames": [],
+  "type": "выход к своим",
+  "location": null,
+  "lat": null,
+  "lon": null,
+  "description": null,
+  "photo": null,
+  "sources": [],
+  "people": [
+   {
+    "id": "kadetov",
+    "name": "Кадетов Фёдор Дмитриевич",
+    "period": "26.07.1943",
+    "order": 10
+   }
+  ]
+ }
+]

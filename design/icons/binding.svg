@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="860" viewBox="0 0 60 860" aria-hidden="true">
+<!-- прошивка дела: нитка по дну сгиба, 4 прокола, узел с хвостами; растягивать по высоте сгиба (preserveAspectRatio="none" допустимо) -->
+<g fill="none" stroke-linecap="round"><ellipse cx="30" cy="162" rx="1.6" ry="2.6" fill="#2A2016"/><ellipse cx="30" cy="342" rx="1.6" ry="2.6" fill="#2A2016"/><ellipse cx="30" cy="522" rx="1.6" ry="2.6" fill="#2A2016"/><ellipse cx="30" cy="702" rx="1.6" ry="2.6" fill="#2A2016"/>
+<path d="M30 162 C30.3 222 30.6 282 30 342 C30.7 402 31.1 462 30 522 C30.6 582 31.0 642 30 702" stroke="rgba(0,0,0,.4)" stroke-width="2.4" transform="translate(1 1.5)"/><path d="M30 162 C30.3 222 30.6 282 30 342 C30.7 402 31.1 462 30 522 C30.6 582 31.0 642 30 702" stroke="#C9C0A8" stroke-width="1.8"/><path d="M30 162 C30.3 222 30.6 282 30 342 C30.7 402 31.1 462 30 522 C30.6 582 31.0 642 30 702" stroke="#E6DFCC" stroke-width=".6" stroke-dasharray="1.5 2.5"/>
+<circle cx="30" cy="704" r="3.4" fill="#BFB59C" stroke="#8E8570" stroke-width=".8"/>
+<path d="M31 706C36 722 44 740 41 762" stroke="rgba(0,0,0,.35)" stroke-width="2" transform="translate(1 1.5)"/><path d="M31 706C36 722 44 740 41 762" stroke="#C9C0A8" stroke-width="1.6"/>
+<path d="M29 706C25 724 20 744 24 768" stroke="rgba(0,0,0,.35)" stroke-width="2" transform="translate(1 1.5)"/><path d="M29 706C25 724 20 744 24 768" stroke="#C9C0A8" stroke-width="1.6"/></g></svg>

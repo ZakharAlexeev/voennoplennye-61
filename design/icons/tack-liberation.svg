@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Точка освобождения">
+<!-- плоская канцелярская кнопка; центр шляпки = точка на карте; iconAnchor [22,22] -->
+<defs><filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter></defs>
+<circle cx="23.5" cy="24.5" r="9" fill="rgba(10,6,2,.45)" filter="url(#b)"/>
+<circle cx="22.0" cy="22.0" r="9" fill="#3F6B4C" stroke="#1F3A27" stroke-width="1.2"/>
+<circle cx="22.0" cy="22.0" r="6.2" fill="none" stroke="#6E9478" stroke-width="1"/>
+<path d="M16.4 19.8A5.9 5.9 0 0 1 23.8 16.2" fill="none" stroke="#C9DCC8" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="22.0" cy="22.0" r="1.4" fill="#1F3A27"/>
+</svg>

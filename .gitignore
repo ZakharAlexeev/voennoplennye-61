@@ -1,0 +1,15 @@
+# Таблица с полными данными и скрытыми фрагментами — не публикуется
+*.xlsx
+~$*.xlsx
+build_config.json
+
+# Макеты дизайнера (тяжёлые, для сверки) и архивы
+design/mockups/
+*.zip
+
+# Служебное
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+screenshots/
