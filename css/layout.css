@@ -1,0 +1,113 @@
+/* ==========================================================================
+   Раскладка: стол, папка, листы, сгиб, закладки.
+   DESIGN.md, раздел 5. Эталон — 1440×900.
+   ========================================================================== */
+
+:root{
+  /* ширина правого листа-бланка */
+  --form-w: clamp(400px, 32vw, 480px);
+  /* сколько места справа от папки оставлено под закладки */
+  --tabs-room: 145px;
+}
+
+/* --- Стол: сукно, свет лампы, виньетка --- */
+.desk{
+  position:fixed; inset:0;
+  background:
+    radial-gradient(ellipse 70% 75% at 46% 42%, rgba(255,190,110,.16), transparent 70%),
+    var(--felt) url(../img/texture/felt.png);
+  background-size:auto, 256px;
+}
+.desk::after{                        /* виньетка поверх сукна, но под папкой */
+  content:""; position:absolute; inset:0; pointer-events:none;
+  box-shadow:inset 0 0 240px rgba(0,0,0,.85);
+}
+
+/* --- Папка. Сам .folder прозрачный: внутри нижняя створка (::before),
+       тесёмки и верхняя створка (.folder__front) --- */
+.folder{
+  position:absolute; z-index:1;
+  inset:1.9vh var(--tabs-room) 1.2vh 2.4vw;
+}
+.folder::before{                     /* нижняя створка: +8 px вокруг, темнее */
+  content:""; position:absolute; inset:-8px; z-index:-1; border-radius:6px;
+  background:url(../img/texture/cardboard.png); background-size:256px;
+  filter:brightness(.82);
+  box-shadow:0 8px 24px rgba(0,0,0,.75), inset 0 0 0 1px rgba(0,0,0,.35), inset 0 0 30px rgba(0,0,0,.35);
+}
+.folder__front{                      /* верхняя створка */
+  position:absolute; inset:0;
+  background:url(../img/texture/cardboard.png); background-size:256px;
+  box-shadow:inset 0 0 24px rgba(30,18,6,.45);
+}
+
+/* Тесёмки: выходят из-под картона на сукно */
+.tie{position:absolute; z-index:-1; width:150px; height:60px; pointer-events:none}
+.tie--left{left:-140px; top:calc(50% - 30px); transform:scaleX(-1)}
+.tie--right{right:-140px; top:82%}
+
+/* --- Листы --- */
+.sheet{position:absolute; top:12px; bottom:12px}
+
+/* Левый лист: схема */
+.sheet--map{
+  left:12px; right:calc(var(--form-w) + 12px);
+  background:var(--paper-map) url(../img/texture/paper.png); background-size:384px;
+  box-shadow:inset -34px 0 30px -22px rgba(40,25,5,.6);   /* тень к сгибу */
+}
+
+/* Сгиб с прошивкой */
+.fold{
+  position:absolute; top:12px; bottom:12px; width:18px;
+  right:calc(var(--form-w) - 6px);
+  background:
+    url(../img/icons/binding.svg) center/18px 100% no-repeat,
+    linear-gradient(90deg,#B5AA90,#8E8269 46%,#5E5441 50%,#8E8269 54%,#B5AA90);
+}
+
+/* Правый лист: бланк. Чуть выступает за край створки, как на макете */
+.sheet--form{
+  right:-6px; width:var(--form-w);
+  background:var(--paper) url(../img/texture/paper.png); background-size:384px;
+  box-shadow:inset 34px 0 30px -22px rgba(40,25,5,.6);
+  outline:none;
+}
+.sheet__scroll{
+  position:absolute; inset:0; overflow:auto; overscroll-behavior:contain;
+  padding:18px 26px 18px 34px;
+  scrollbar-width:thin; scrollbar-color:var(--rule) transparent;
+}
+.sheet__scroll::-webkit-scrollbar{width:6px}
+.sheet__scroll::-webkit-scrollbar-thumb{background:var(--rule); border-radius:3px}
+
+/* Стопка из двух листов под бланком */
+.stack__sheet{position:absolute; box-shadow:1px 1px 3px rgba(0,0,0,.5)}
+.stack__sheet--1{top:14px; bottom:10px; right:-9px;  width:calc(var(--form-w) + 3px); background:var(--paper-under-1)}
+.stack__sheet--2{top:16px; bottom:8px;  right:-12px; width:calc(var(--form-w) + 6px); background:var(--paper-under-2)}
+
+/* Старение листа — отдельный слой поверх содержимого */
+.sheet__aging{
+  position:absolute; inset:0; pointer-events:none; mix-blend-mode:multiply;
+  background:url(../img/texture/sheet-aging.png) 0 0/100% 100%;
+}
+
+/* --- Закладки (наполняются на этапе 3) --- */
+.tabs{position:absolute; top:42px; left:calc(100% - 4px); width:145px}
+
+/* ==========================================================================
+   Планшет (768–1023 px): лист-бланк 40 %, закладки — полосой над листом
+   ========================================================================== */
+@media (max-width:1023px){
+  :root{ --form-w:40%; --tabs-room:calc(2.4vw + 6px) }
+  .tie--right{display:none}
+}
+
+/* ==========================================================================
+   Телефон (< 768 px) — шторка, этап 5. Пока: схема сверху, лист снизу.
+   ========================================================================== */
+@media (max-width:767px){
+  .folder{inset:0}
+  .folder::before,.folder__front,.tie,.fold,.stack{display:none}
+  .sheet--map{inset:0 0 50% 0; box-shadow:none}
+  .sheet--form{inset:50% 0 0 0; width:auto}
+}

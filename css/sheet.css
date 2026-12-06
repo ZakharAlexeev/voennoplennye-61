@@ -1,0 +1,49 @@
+/* ==========================================================================
+   Содержимое листа-бланка: опись, сведения, справка.
+   DESIGN.md, раздел 6.
+   ========================================================================== */
+
+.sheet__loading{font:italic 16px var(--font-print); color:var(--ink-grey)}
+
+/* --- Заголовок бланка вразрядку --- */
+.form-head{text-align:center; margin:6px 0 14px}
+.form-title{font:700 21px/1.2 var(--font-print); letter-spacing:.32em; text-transform:uppercase;
+  margin-right:-.32em /* компенсируем разрядку после последней буквы */}
+.form-subtitle{font:italic 16px/1.3 var(--font-print)}
+
+/* --- 6.1. Внутренняя опись --- */
+.opis{padding-left:0}
+.opis__head,.opis__row{display:grid; grid-template-columns:30px 1fr 34px; column-gap:6px}
+.opis__head{
+  font:14px/1.3 var(--font-print); color:var(--ink-2);
+  border-bottom:1px solid var(--ink-2); padding-bottom:3px;
+}
+.opis__head span:last-child{text-align:right}
+
+.opis__row{
+  position:relative; min-height:44px; padding:6px 0 5px;
+  border-bottom:1px solid var(--rule);
+  color:var(--ink); text-decoration:none;
+  transition:background-color 120ms var(--ease-in);
+}
+.opis__n{color:var(--ribbon-red)}
+.opis__surname{font-size:17px}
+.opis__rank{font-size:14px; line-height:22px; display:block}
+.opis__rank--empty{color:var(--ink-grey)}
+.opis__sheet{color:var(--ink-2); text-align:right}
+.opis__name{line-height:24px}
+
+/* синяя галочка на поле слева — появляется при наведении */
+.opis__row::before{
+  content:"✓"; position:absolute; left:-26px; top:4px;
+  font:22px/1 var(--font-hand); color:var(--pencil-blue);
+  opacity:0; transition:opacity 120ms var(--ease-in);
+}
+.opis__row:hover,.opis__row:focus-visible,.opis__row.is-recent{background:rgba(176,48,42,.08)}
+.opis__row:hover::before,.opis__row:focus-visible::before,.opis__row.is-recent::before{opacity:1}
+.opis__row:hover .opis__fio,.opis__row:focus-visible .opis__fio,.opis__row.is-recent .opis__fio{
+  text-decoration:underline 1.5px var(--pencil-red); text-underline-offset:4px;
+}
+/* после возврата из листа галочка гаснет за 0,4 с */
+.opis__row.is-fading{transition:background-color 400ms var(--ease-out)}
+.opis__row.is-fading::before{transition:opacity 400ms var(--ease-out)}

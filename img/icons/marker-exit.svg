@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Выход к своим">
+<!-- булавка: остриё в точке (16,30) = координата места; iconAnchor [16,30] -->
+<path d="M16 30L26 25.5" stroke="rgba(30,20,8,.35)" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M16 30L21.5 15" stroke="#77756F" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M19 18V4L27.5 8.5L19 12" fill="#F4F0E4" stroke="#2B2A28" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>

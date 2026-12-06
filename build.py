@@ -15,6 +15,7 @@
 Необязательные параметры:
   python build.py --check                — только проверить, ничего не записывать
   python build.py --xlsx ДРУГАЯ.xlsx     — взять другую таблицу
+  python build.py --out data-test        — записать в другую папку (пробная сборка)
 """
 
 import json
@@ -413,6 +414,11 @@ def main():
     if "--xlsx" in args and args.index("--xlsx") + 1 < len(args):
         xlsx = args[args.index("--xlsx") + 1]
     xlsx = Path(xlsx)
+    # --out ПАПКА — записать JSON не в data/, а в другую папку (например, data-test/
+    # для пробной сборки; сайт откроет её по адресу index.html?data=data-test)
+    out_dir = DATA_DIR
+    if "--out" in args and args.index("--out") + 1 < len(args):
+        out_dir = ROOT / args[args.index("--out") + 1]
     print(f"Таблица: {xlsx}")
     if not xlsx.exists():
         print("ОШИБКА: таблица не найдена. Проверьте путь в build_config.json.")
@@ -479,12 +485,12 @@ def main():
         print("Проверка пройдена (режим --check, файлы не записаны).")
         return
 
-    DATA_DIR.mkdir(exist_ok=True)
-    (DATA_DIR / "people.json").write_text(
+    out_dir.mkdir(exist_ok=True)
+    (out_dir / "people.json").write_text(
         json.dumps(people_out, ensure_ascii=False, indent=1), encoding="utf-8")
-    (DATA_DIR / "camps.json").write_text(
+    (out_dir / "camps.json").write_text(
         json.dumps(camps, ensure_ascii=False, indent=1), encoding="utf-8")
-    print("Записано: data/people.json, data/camps.json")
+    print(f"Записано: {out_dir.relative_to(ROOT).as_posix()}/people.json, camps.json")
 
 
 if __name__ == "__main__":

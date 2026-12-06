@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+<!-- кружок кластера; число пишется поверх HTML-текстом (Nimbus Mono PS 15px, #221B14) -->
+<circle cx="23" cy="24" r="17" fill="rgba(0,0,0,.25)"/>
+<circle cx="22" cy="22" r="17" fill="#E8DFC9" stroke="#4A3C2C" stroke-width="1.5"/>
+<circle cx="22" cy="22" r="13.5" fill="none" stroke="#4A3C2C" stroke-width="1"/>
+</svg>

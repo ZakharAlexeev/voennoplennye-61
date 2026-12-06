@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Военнопленные 61-й стрелковой дивизии</title>
+  <meta name="description" content="Интерактивная карта судеб военнослужащих 61-й стрелковой дивизии, попавших в плен в августе 1941 года под Рогачёвом.">
+
+  <!-- Библиотеки лежат в репозитории (vendor/), без CDN -->
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
+
+  <!-- Стили сайта -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/map.css">
+  <link rel="stylesheet" href="css/sheet.css">
+</head>
+<body>
+  <!-- SVG-фильтры для машинописи и теней (DESIGN.md, раздел 2) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <filter id="ink" x="-2%" y="-2%" width="104%" height="104%">
+      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="1" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="0.55"/>
+    </filter>
+    <filter id="blur-2"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="blur-16"><feGaussianBlur stdDeviation="1.6"/></filter>
+  </svg>
+
+  <!-- Стол: сукно под лампой -->
+  <div class="desk">
+    <!-- Папка дела. Нижняя створка рисуется псевдоэлементом ::before -->
+    <div class="folder">
+      <!-- Верхняя створка папки (картон) -->
+      <div class="folder__front" aria-hidden="true"></div>
+      <!-- Тесёмки папки (декор) -->
+      <img class="tie tie--left" src="img/icons/tie.svg" alt="" aria-hidden="true">
+      <img class="tie tie--right" src="img/icons/tie.svg" alt="" aria-hidden="true">
+
+      <!-- Левый лист: схема (карта Leaflet) -->
+      <section class="sheet sheet--map" aria-label="Схема мест содержания">
+        <div class="map-frame">
+          <!-- Верхнее поле листа: заголовок карты -->
+          <div class="map-head" aria-hidden="true">
+            <p class="map-head__title">Центральная и Восточная Европа</p>
+            <p class="map-head__sub">Государственные границы на 1945 г.</p>
+          </div>
+          <div id="map"></div>
+          <!-- Нижнее поле листа: линейный масштаб (переносится сюда из Leaflet) -->
+          <div class="map-foot" id="map-foot"></div>
+
+          <!-- Условные знаки: на компьютере видны всегда, на телефоне — по кнопке -->
+          <div class="legend" id="legend">
+            <button class="legend__toggle" type="button" aria-expanded="false" aria-controls="legend-body">Условные знаки</button>
+            <div class="legend__body" id="legend-body">
+              <h2 class="legend__title">Условные знаки</h2>
+              <ul class="legend__list" id="legend-list"></ul>
+            </div>
+          </div>
+
+          <!-- Кнопки масштаба (стандартные кнопки Leaflet скрыты) -->
+          <div class="zoom" role="group" aria-label="Масштаб схемы">
+            <button type="button" class="zoom__btn" id="zoom-in" aria-label="Приблизить">+</button>
+            <button type="button" class="zoom__btn" id="zoom-out" aria-label="Отдалить">−</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Сгиб с прошивкой (декор) -->
+      <div class="fold" aria-hidden="true"></div>
+
+      <!-- Правый лист: бланк (опись, сведения, справка). Под ним два листа стопки -->
+      <div class="stack" aria-hidden="true">
+        <div class="stack__sheet stack__sheet--2"></div>
+        <div class="stack__sheet stack__sheet--1"></div>
+      </div>
+      <main class="sheet sheet--form" id="sheet" tabindex="-1">
+        <div class="sheet__scroll" id="sheet-content">
+          <!-- Содержимое подставляет js/ -->
+          <p class="sheet__loading">Загрузка…</p>
+        </div>
+        <div class="sheet__aging" aria-hidden="true"></div>
+      </main>
+
+      <!-- Закладки листа (появляются у карточки человека) -->
+      <nav class="tabs" id="tabs" aria-label="Разделы дела"></nav>
+    </div>
+  </div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="vendor/markercluster/leaflet.markercluster.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

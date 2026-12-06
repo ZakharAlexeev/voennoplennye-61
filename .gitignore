@@ -13,3 +13,13 @@ __pycache__/
 .DS_Store
 Thumbs.db
 screenshots/
+
+# Пробные сборки данных (python build.py --out data-test)
+data-test/
+
+# Настройки Claude Code
+.claude/
+
+# Тайлы карты: в репозитории одна копия — tiles/ (её показывает сайт).
+# design/basemap/tiles/ — то же самое, результат render.py
+design/basemap/tiles/
