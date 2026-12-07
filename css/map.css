@@ -9,16 +9,13 @@
 .map-frame{
   position:absolute; inset:15px;
   outline:2px solid var(--frame); outline-offset:3px;
-  --head-h:38px; --foot-h:30px;
+  --head-h:4px;   /* шапки с названием карты нет (решение автора) */ --foot-h:30px;
 }
 #map{
   position:absolute; top:var(--head-h); bottom:var(--foot-h); left:4px; right:4px;
   background:var(--map-paper); font-family:var(--font-print);
   box-shadow:0 0 0 1px var(--map-ink);           /* тонкая внутренняя рамка */
 }
-.map-head{position:absolute; top:0; left:0; right:0; height:var(--head-h); text-align:center; padding-top:4px}
-.map-head__title{font:700 15px/1.2 var(--font-print); letter-spacing:3px; text-transform:uppercase; color:var(--ink)}
-.map-head__sub{font:13px/1.2 var(--font-print); color:var(--ink-2)}
 .map-foot{position:absolute; left:4px; right:4px; bottom:0; height:var(--foot-h);
   display:flex; align-items:center; justify-content:space-between; gap:12px}
 
@@ -27,7 +24,6 @@
 .leaflet-container:focus-visible{outline:2px solid var(--pencil-blue); outline-offset:-2px}
 
 /* Лист бумаги поверх тайлов — картинка-слой Leaflet (map.js), двигается с картой */
-.map-sheet{pointer-events:none}
 
 /* --- Линейный масштаб в нижнем поле: полосы чёрная/белая 3,5 px с обводкой --- */
 .scalebar{position:relative; flex:none; margin-left:6px; height:22px}
@@ -44,11 +40,11 @@
 .marker{transition:transform 120ms var(--ease-in), filter 120ms var(--ease-in)}
 .marker:hover,.marker:focus-visible{
   /* Подъём булавки на 2 px. transform занят Leaflet (им он ставит метку на место),
-     поэтому поднимаем через margin: -30 px (iconAnchor.y) − 2 px */
-  margin-top:-32px !important;
+     поэтому поднимаем через margin: -38 px (iconAnchor.y) − 2 px */
+  margin-top:-40px !important;
   filter:drop-shadow(1px 3px 2px rgba(0,0,0,.35));
 }
-.marker:focus-visible{outline:2px solid var(--pencil-blue); outline-offset:-6px; border-radius:50%}
+.marker:focus-visible{outline:2px solid var(--pencil-blue); outline-offset:-8px; border-radius:50%}
 
 /* --- Кластер --- */
 .cluster{
@@ -104,8 +100,9 @@
 
 @media (max-width:767px){
   .zoom__btn{width:44px; height:44px}
+  /* низ схемы закрыт шторкой — кнопки масштаба справа вверху */
+  .zoom{left:auto; right:12px; top:54px; bottom:auto; flex-direction:column}
   /* на телефоне условные знаки — по кнопке (5.3) */
-  .map-head__title{font-size:12.5px; letter-spacing:1.5px}
   .legend{left:12px; top:54px}
   .legend__toggle{
     display:block; height:44px; padding:0 15px; cursor:pointer;
@@ -141,15 +138,21 @@
 .thread{position:absolute; left:0; top:0; overflow:visible; pointer-events:none}
 .thread path{fill:none; stroke-linecap:round}
 .thread__shadow{stroke:rgba(8,4,0,.55); filter:url(#blur-16)}
+/* Телефон: без слоёв с наложением (тёплый свет, блик) и без размытия тени нити —
+   они сильно нагружают видеочип; остаётся затемнение и пятно лампы */
+@media (max-width:767px){
+  .leaflet-lampWarm-pane,.leaflet-lampGlow-pane{display:none}
+  .thread__shadow{filter:none; stroke:rgba(8,4,0,.25)}
+}
 .thread__base{stroke:var(--thread)}
 .thread__ply{stroke:var(--thread-ply); opacity:.75}
 .thread__ply-dark{stroke:var(--thread-dark); opacity:.55}
 .thread__fuzz{stroke:var(--thread-fuzz); opacity:.6}
 .thread .thread__arrow{fill:var(--arrow); stroke:#E8DFC9; stroke-width:1.2; stroke-linejoin:round}
 /* отрезок «натягивается» к очередной кнопке: stroke-dashoffset от длины до 0 */
-.thread__seg .thread__base{stroke-dashoffset:var(--len); transition:stroke-dashoffset 200ms var(--ease-in)}
+.thread__seg .thread__base{stroke-dashoffset:var(--len); transition:stroke-dashoffset 340ms cubic-bezier(.4,0,.6,1)}
 .thread__seg .thread__shadow,.thread__seg .thread__texture,.thread__seg .thread__arrow{
-  opacity:0; transition:opacity 150ms var(--ease-in) 120ms}
+  opacity:0; transition:opacity 250ms var(--ease-in) 200ms}
 .thread__seg.is-in .thread__base{stroke-dashoffset:0}
 .thread__seg.is-in .thread__shadow,.thread__seg.is-in .thread__texture,.thread__seg.is-in .thread__arrow{opacity:1}
 .thread__seg.is-in.is-instant *{transition:none}
@@ -157,7 +160,7 @@
 
 /* Канцелярские кнопки: втыкаются по одной (DESIGN 8.1) */
 .tack{opacity:0}
-.tack.is-in{animation:tack-in 160ms var(--ease-in) forwards}
+.tack.is-in{animation:tack-in 240ms var(--ease-in) forwards}
 .tack.is-out{animation:tack-out 220ms var(--ease-out) forwards}
 @keyframes tack-in{
   from{opacity:0; scale:1.25; translate:0 -6px}
@@ -178,11 +181,14 @@
   font:14px/20px var(--font-type); color:var(--ink); -webkit-text-stroke:.2px currentColor;
   rotate:var(--tilt, 0deg);
   clip-path:polygon(0 4%, 18% 0, 47% 6%, 76% 1%, 100% 5%, 99% 96%, 70% 100%, 38% 94%, 9% 100%, 1% 95%);
-  opacity:0; transition:opacity 120ms var(--ease-in);
+  opacity:0; transition:opacity 300ms var(--ease-in);
 }
 .route-slip.is-left{padding:2px 26px 2px 9px}
 .route-slip.is-in{opacity:1}
 .route-slip.is-instant{transition:none}
+/* во время анимации масштаба полоска едет за кнопкой так же плавно, как метки Leaflet
+   (правило сильнее .is-instant, иначе полоска прыгает сразу в конечное место) */
+.leaflet-zoom-anim .route-slip.leaflet-zoom-animated{transition:transform .25s cubic-bezier(0,0,.25,1)}
 .route-slip__n{color:var(--ribbon-red)}
 .route-slip__t{margin-left:.5ch}
 /* полоска не у своей кнопки — её держит маленькая кнопка у ближнего края */

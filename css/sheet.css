@@ -69,11 +69,15 @@
 .fio__surname{font-size:19px}
 
 /* Шапка: графы 1–2 слева, место для фото справа */
-.person-top{display:grid; grid-template-columns:1fr 96px; column-gap:16px; align-items:start}
-.photo{margin:12px 0 0; width:96px}
-.photo img{display:block; width:96px; height:128px; object-fit:cover;
+.person-top{display:grid; grid-template-columns:1fr 132px; column-gap:16px; align-items:start}
+.photo{margin:12px 0 0; width:132px}
+.photo img{display:block; width:132px; height:176px; object-fit:cover;
   filter:sepia(.35) contrast(.95); border:1px solid var(--frame-2); padding:4px; background:#EDE3CB}
-.photo--empty img{height:122px; filter:none; border:0; padding:0; background:none}
+.photo--empty img{height:168px; filter:none; border:0; padding:0; background:none}
+/* есть фотография — она во всю ширину листа под графами 1–2; пустая рамка остаётся справа */
+.person-top.has-portrait{display:block}
+.has-portrait .photo{width:80%; margin:16px auto 4px}   /* на 20 % уже листа, по центру */
+.has-portrait .photo img{width:100%; height:auto; aspect-ratio:3/4}
 
 /* 6.3. Список пути (графа 5) */
 .route{counter-reset:none}
@@ -95,16 +99,9 @@
 .links li{line-height:28px; word-break:break-all}
 .lk{color:var(--pencil-blue); text-underline-offset:3px}
 
-/* 6.6. Справка о месте: название крупнее, фото справа от граф 1–2 с подписью */
+/* 6.6. Справка о месте: название крупнее */
 .camp-name{font-size:18px}
-.camp-top{grid-template-columns:1fr 168px}
-.photo--camp{width:168px}
-.photo--camp img{width:168px; height:auto; max-height:224px; object-fit:cover}
-.photo__credit{font:11px/1.35 var(--font-print); color:var(--ink-2); margin-top:6px}
-.photo__credit .lk{color:var(--pencil-blue)}
-.stamp__lk{color:inherit; text-decoration:underline dotted; text-underline-offset:3px}
-.stamp__lk:hover{text-decoration-style:solid}
-@media (max-width:520px){
-  .camp-top{grid-template-columns:1fr}
-  .photo--camp,.photo--camp img{width:100%; max-height:none}
-}
+/* фото места — во всю ширину листа под названием и типом */
+.camp-top{display:block}
+.photo--camp{width:auto; margin:16px 0 4px}
+.photo--camp img{width:100%; height:auto; max-height:320px; object-fit:cover}

@@ -92,6 +92,11 @@ ul,ol{list-style:none}
   -webkit-mask-image:url(../img/texture/ink-mask.png); mask-image:url(../img/texture/ink-mask.png);
   -webkit-mask-size:256px 256px; mask-size:256px 256px; /* неровная плотность краски */
 }
+/* На телефоне без фильтра и маски краски: на каждой строке они заметно тормозят
+   прокрутку и перерисовку. Остаётся машинописный шрифт с «ударом литеры» */
+@media (max-width:767px){
+  .typed{filter:none; -webkit-mask-image:none; mask-image:none}
+}
 /* Линовка под машинописью — полосы через каждые 28 px */
 .ruled{ line-height:28px;
   background-image:repeating-linear-gradient(to bottom, transparent 0 27px, var(--rule) 27px 28px); }

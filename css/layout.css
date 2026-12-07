@@ -5,7 +5,7 @@
 
 :root{
   /* ширина правого листа-бланка */
-  --form-w: clamp(400px, 32vw, 480px);
+  --form-w: clamp(420px, 41.6vw, 624px);   /* на 30 % шире, чем в DESIGN 5.1 (решение автора) */
   /* сколько места справа от папки оставлено под закладки */
   --tabs-room: 145px;
 }
@@ -68,12 +68,23 @@
 /* Правый лист: бланк. Чуть выступает за край створки, как на макете */
 .sheet--form{
   right:-6px; width:var(--form-w);
-  background:var(--paper) url(../img/texture/paper.png); background-size:384px;
-  box-shadow:inset 34px 0 30px -22px rgba(40,25,5,.6);
+  background:var(--paper);
   outline:none;
 }
+/* тень к сгибу — поверх содержимого и неподвижна: сгиб при прокрутке не двигается */
+.sheet--form::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  box-shadow:inset 34px 0 30px -22px rgba(40,25,5,.6);
+}
+/* Бумага и старение листа нарисованы на самой прокручиваемой области (attachment:local),
+   поэтому едут вместе с текстом, а не лежат неподвижной плёнкой поверх него */
 .sheet__scroll{
   position:absolute; inset:0; overflow:auto; overscroll-behavior:contain;
+  background:
+    url(../img/texture/sheet-aging.png) 0 0/100% 100% local,
+    url(../img/texture/paper.png) 0 0/384px local,
+    var(--paper);
+  background-blend-mode:multiply, normal, normal;
   padding:18px 26px 18px 34px;
   scrollbar-width:thin; scrollbar-color:var(--rule) transparent;
 }
@@ -84,12 +95,6 @@
 .stack__sheet{position:absolute; box-shadow:1px 1px 3px rgba(0,0,0,.5)}
 .stack__sheet--1{top:14px; bottom:10px; right:-9px;  width:calc(var(--form-w) + 3px); background:var(--paper-under-1)}
 .stack__sheet--2{top:16px; bottom:8px;  right:-12px; width:calc(var(--form-w) + 6px); background:var(--paper-under-2)}
-
-/* Старение листа — отдельный слой поверх содержимого */
-.sheet__aging{
-  position:absolute; inset:0; pointer-events:none; mix-blend-mode:multiply;
-  background:url(../img/texture/sheet-aging.png) 0 0/100% 100%;
-}
 
 /* --- Закладки (6.5): картонные полоски из-под правого края листа --- */
 .sheet--form{z-index:2}
@@ -125,7 +130,7 @@
    Планшет (768–1023 px): лист-бланк 40 %, закладки — полосой над листом
    ========================================================================== */
 @media (max-width:1023px){
-  :root{ --form-w:40%; --tabs-room:calc(2.4vw + 6px) }
+  :root{ --form-w:52%; --tabs-room:calc(2.4vw + 6px) }
   .tie--right{display:none}
   /* закладки — полосой по верхнему краю листа-бланка, листается вбок */
   .tabs{
@@ -141,15 +146,78 @@
   .has-tabs .stack__sheet--1{top:58px} .has-tabs .stack__sheet--2{top:60px}
 }
 
+/* Обёртка шторки: на компьютере и планшете её как бы нет */
+.drawer{display:contents}
+.drawer__grip,.drawer__bar,.map-shade{display:none}
+
 /* ==========================================================================
-   Телефон (< 768 px) — шторка, этап 5. Пока: схема сверху, лист снизу.
+   Телефон (< 768 px): схема на весь экран, лист — шторкой снизу (DESIGN 5.3, 8.6).
+   Положение шторки задаёт js/drawer.js: --drawer-y — отступ верха шторки
+   от верха экрана в px; data-state — peek | opis | sheet | full.
    ========================================================================== */
 @media (max-width:767px){
   .folder{inset:0}
-  .folder::before,.folder__front,.tie,.fold,.stack{display:none}
-  .sheet--map{inset:0 0 50% 0; box-shadow:none}
-  .sheet--form{inset:50% 0 0 0; width:auto}
-  /* закладки — полосой над листом (шторка будет на этапе 5) */
-  .tabs{top:50%; right:0; width:100%}
-  .has-tabs .sheet--form{top:calc(50% + 46px)}
+  .folder::before,.folder__front,.tie,.fold{display:none}
+  .sheet--map{inset:0; z-index:0; box-shadow:none}
+
+  /* затемнение схемы под вытянутой описью; нажатие сворачивает опись */
+  .map-shade{
+    display:block; position:fixed; inset:0; z-index:5;
+    background:rgba(6,4,2,.35); opacity:0; pointer-events:none;
+    transition:opacity 280ms var(--ease-out);
+  }
+  .folder[data-drawer="opis"] .map-shade{opacity:1; pointer-events:auto}
+
+  .drawer{
+    display:block; position:fixed; left:0; right:0; top:0; height:100%; z-index:10;
+    transform:translateY(var(--drawer-y, calc(100% - 74px)));
+    background:var(--paper) url(../img/texture/paper.png); background-size:384px;
+    box-shadow:0 -2px 10px rgba(0,0,0,.55);
+    transition:transform 280ms var(--ease-out);
+    will-change:transform;              /* шторка — отдельный слой, движется без перерисовки */
+  }
+  .drawer.is-dragging{transition:none}
+
+  /* два листа стопки выглядывают над шторкой */
+  .stack{display:block; position:absolute; inset:auto 0 100% 0; height:6px}
+  .stack__sheet{left:4px; right:4px; width:auto; height:6px; top:auto; bottom:0}
+  .stack__sheet--2{bottom:0; left:10px; right:10px; background:var(--paper-under-2)}
+  .stack__sheet--1{bottom:-3px; left:5px; right:5px; background:var(--paper-under-1)}
+  .has-tabs .stack__sheet--1,.has-tabs .stack__sheet--2{top:auto}
+
+  /* ручка: полоска 44×4, зона нажатия во всю ширину */
+  .drawer__grip{
+    display:block; position:absolute; left:0; right:0; top:0; height:24px; z-index:4;
+    padding:0; border:0; background:none; cursor:grab; touch-action:none;
+  }
+  .drawer__grip::after{
+    content:""; position:absolute; left:50%; top:10px; width:44px; height:4px; margin-left:-22px;
+    border-radius:2px; background:#9C907A;
+  }
+  /* свёрнутая шторка: «ОПИСЬ ДЕЛА · 13 военнопленных» */
+  .drawer__bar{
+    display:none; position:absolute; left:0; right:0; top:20px; height:54px; z-index:3;
+    align-items:center; justify-content:space-between; gap:12px; padding:0 20px;
+    border:0; background:none; cursor:pointer; color:var(--ink); text-align:left; touch-action:none;
+  }
+  .drawer[data-state="peek"] .drawer__bar{display:flex}
+  .drawer__title{font:700 18px/1.2 var(--font-print); letter-spacing:.2em; text-transform:uppercase;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .drawer__count{font-size:16px; white-space:nowrap}
+  .drawer[data-state="peek"] .sheet--form,
+  .drawer[data-state="peek"] .tabs{visibility:hidden}
+
+  /* лист в шторке: от ручки (или полосы закладок) до низа экрана */
+  .sheet--form{
+    position:absolute; left:0; right:0; top:24px; bottom:var(--drawer-y, 0px); width:auto;
+    background:none;
+  }
+  .sheet--form::after{display:none}
+  .has-tabs .sheet--form{top:74px}
+  .sheet__scroll{padding:6px 18px 24px 20px}
+
+  /* закладки — полосой под ручкой, листаются вбок */
+  .tabs{top:24px; left:0; right:0; width:auto; padding:0 12px; touch-action:pan-x}
+  .tab{height:44px}
+  .tab.is-active{box-shadow:0 -1px 2px rgba(0,0,0,.4)}
 }

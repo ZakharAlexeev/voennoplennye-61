@@ -16,6 +16,8 @@ import { renderOpis } from './opis.js';
 import { renderSummary, renderSection } from './person.js';
 import { renderPersonTabs, renderCampTabs, clearTabs } from './tabs.js';
 import { renderCamp } from './camp.js';
+import { createDrawer } from './drawer.js';
+import { shortName } from './person.js';
 import { createRoute } from './route.js';
 import { raggedEdges } from './paper.js';
 
@@ -31,6 +33,24 @@ function parseHash() {
   if (parts[0] === 'person' && parts[1]) return { view: 'person', id: parts[1], section: parts[2] || 'summary' };
   if (parts[0] === 'camp' && parts[1]) return { view: 'camp', id: parts[1] };
   return { view: 'opis' };
+}
+
+/** Согласование с числом: 1 военнопленный, 2 военнопленных, 5 военнопленных. */
+function plural(n, one, few, many) {
+  const a = n % 10, b = n % 100;
+  return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many;
+}
+
+/* Переходы внутри сайта — через history.pushState, а не сменой location.hash
+   и не переходом по ссылке «#/…». Safari на айфоне после такой смены адреса
+   заново загружал страницу целиком (видно по журналу: unload и новая загрузка
+   через ~150 мс после нажатия), и путь человека на схеме пропадал.
+   pushState меняет адрес без навигации; кнопки «назад/вперёд» дают popstate. */
+let routeHandler = () => {};
+function go(hash, { replace = false } = {}) {
+  if (location.hash === hash) return;
+  history[replace ? 'replaceState' : 'pushState'](null, '', hash);
+  routeHandler();
 }
 
 /** Короткая анимация через Web Animations (только transform и opacity). */
@@ -64,17 +84,24 @@ async function start() {
 
   const content = $('sheet-content');
   const tabs = $('tabs');
+  // шторка на телефоне (на компьютере ничего не делает)
+  const drawer = createDrawer({
+    folder: document.querySelector('.folder'), drawer: $('drawer'), grip: $('drawer-grip'),
+    bar: $('drawer-bar'), title: $('drawer-title'), count: $('drawer-count'), sheet: $('sheet'),
+  });
+  $('map-shade').addEventListener('click', () => drawer.collapse());
   const pencil = createPencil(map);
   // Справка о месте; если открыт человек (или справка от него), путь остаётся на схеме
   const openCamp = campId => {
     const pid = state.view === 'person' ? state.id : state.from;
-    location.hash = pid ? `#/person/${pid}/camp/${campId}` : `#/camp/${campId}`;
+    go(pid ? `#/person/${pid}/camp/${campId}` : `#/camp/${campId}`);
   };
   const markers = addCampMarkers(map, data.camps, openCamp);
 
   // Путь человека на схеме; наведение на кнопку подсвечивает пункт графы 5
   const route = createRoute(map, markers, {
     onOpenCamp: openCamp,
+    covered: () => drawer.covered,
     onHover: orders => {
       content.querySelectorAll('.route__item').forEach(li =>
         li.classList.toggle('is-hot', !!orders && orders.includes(Number(li.dataset.order))));
@@ -92,12 +119,16 @@ async function start() {
 
   // Шаг назад: со справки — к человеку, от которого пришли (или к описи), с листа человека — к описи
   const back = () => {
-    if (state.view === 'camp') location.hash = state.from ? `#/person/${state.from}` : '#/';
-    else if (state.view === 'person') location.hash = '#/';
+    if (state.view === 'camp') go(state.from ? `#/person/${state.from}` : '#/');
+    else if (state.view === 'person') go('#/');
   };
   // Клик по пустому месту схемы и Esc — шаг назад (ТЗ 4.6)
   map.on('click', back);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (state.view === 'opis' && drawer.state === 'opis') drawer.collapse();
+    else back();
+  });
 
   /* ---------- переходы между листами ---------- */
 
@@ -110,6 +141,8 @@ async function start() {
     clearTabs(tabs);
     renderOpis(content, data.people);
     content.scrollTop = opisScroll;
+    drawer.label('Опись дела', `${data.people.length} ${plural(data.people.length, 'военнопленный', 'военнопленных', 'военнопленных')}`);
+    drawer.show('opis', { initial: !prev?.view });
     const fromId = prev?.view === 'person' ? prev.id : prev?.from;
     if (prev?.view === 'camp') play(content, [{ opacity: 0 }, { opacity: 1 }], 300);
     if (fromId) {
@@ -130,7 +163,7 @@ async function start() {
   function showPerson(next, prev) {
     const p = data.personById.get(next.id);
     const section = data.sections.find(s => s.key === next.section);
-    if (!p || (next.section !== 'summary' && !section)) { location.replace('#/'); return; }
+    if (!p || (next.section !== 'summary' && !section)) { go('#/', { replace: true }); return; }
 
     if (prev.view === 'opis') opisScroll = content.scrollTop;
     pencil.hide();
@@ -142,6 +175,8 @@ async function start() {
     else renderSummary(content, p, data.campById);
     content.scrollTop = 0;
     renderPersonTabs(tabs, p, data.sections, next.section);
+    drawer.label(p.short);
+    drawer.show('person');
 
     if (samePerson) {
       if (prev.view === 'camp') play(tabs, [{ opacity: 0 }, { opacity: 1 }], 200);
@@ -165,17 +200,21 @@ async function start() {
   function showCamp(next, prev) {
     const camp = data.campById.get(next.id);
     const person = next.from ? data.personById.get(next.from) : null;
-    if (!camp || (next.from && !person)) { location.replace(person ? `#/person/${person.id}` : '#/'); return; }
+    if (!camp || (next.from && !person)) { go(person ? `#/person/${person.id}` : '#/', { replace: true }); return; }
 
     if (prev.view === 'opis') opisScroll = content.scrollTop;
     renderCamp(content, camp, data.personById);
     content.scrollTop = 0;
     renderCampTabs(tabs, camp, person);
+    drawer.label(shortName(camp));
+    drawer.show('camp');
 
     // путь человека остаётся; без человека — схема без пути, карта на месте
     if (person) route.show(person, data.campById, { animate: !reduceMotion.matches });
     else route.clear();
-    if (camp.lat != null && camp.lon != null) pencil.show(camp.lat, camp.lon);
+    if (camp.lat != null && camp.lon != null) {
+      pencil.show(camp.lat, camp.lon, { onTack: !!person?.route.some(s => s.camp === camp.id) });
+    }
     else pencil.hide();
 
     const sameSheet = prev.view === 'camp' || (prev.view === 'person' && person && prev.id === person.id);
@@ -196,13 +235,26 @@ async function start() {
   function onRoute() {
     const next = parseHash();
     const prev = state;
+    // тот же лист (например, popstate и hashchange пришли на один шаг истории) — ничего не делаем
+    if (prev.view && next.view === prev.view && next.id === prev.id &&
+        next.section === prev.section && next.from === prev.from) return;
     state = next;
     if (next.view === 'person') showPerson(next, prev);
     else if (next.view === 'camp') showCamp(next, prev);
     else if (prev.view !== 'opis') showOpis(prev);
   }
 
-  window.addEventListener('hashchange', onRoute);
+  routeHandler = onRoute;
+  // ссылки внутри сайта (опись, закладки, путь, справка) — без навигации, см. go()
+  document.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest('a[href^="#/"]');
+    if (!a || a.target) return;
+    e.preventDefault();
+    go(a.getAttribute('href'));
+  });
+  window.addEventListener('popstate', onRoute);     // назад/вперёд
+  window.addEventListener('hashchange', onRoute);   // адрес исправили руками
   onRoute();
 
   // Для отладки из консоли браузера

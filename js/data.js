@@ -12,7 +12,7 @@ function dataDir() {
 }
 
 async function getJSON(url) {
-  const res = await fetch(url);
+  const res = await fetch(url, { cache: 'no-cache' });   // всегда сверять с сервером: данные пересобираются
   if (!res.ok) throw new Error(`Не удалось загрузить ${url} (${res.status})`);
   return res.json();
 }

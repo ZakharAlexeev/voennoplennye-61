@@ -6,13 +6,6 @@
 
 import { cap, esc } from './data.js';
 
-/** «Подпись — https://…» → подпись-ссылка; без ссылки — просто текст. */
-function linked(text, cls = 'lk') {
-  const m = /^(.*?)\s+—\s+(https?:\/\/\S+)$/.exec(text);
-  if (!m) return esc(text);
-  return `<a class="${cls}" href="${esc(m[2])}" target="_blank" rel="noopener">${esc(m[1])}</a>`;
-}
-
 function paragraph(text) {
   return `<p class="field__value typed ruled">${esc(cap(text)).replace(/\n+/g, '<br>')}</p>`;
 }
@@ -40,20 +33,13 @@ function peopleList(camp, personById) {
   return `<ol class="route typed ruled">${rows.join('')}</ol>`;
 }
 
-/** Фото места и подпись: что на снимке, автор, лицензия, ссылка на источник. */
+/** Фото места (подписи и источники на сайт не выводятся — решение автора). */
 function photo(camp) {
   if (!camp.photo) return '';
   const src = `img/camps/${esc(camp.photo)}`;
-  const credit = camp.photoCredit ? camp.photoCredit.replace(/\s+—\s+(https?:\/\/\S+)$/, '') : '';
-  const link = camp.photoCredit && /(https?:\/\/\S+)$/.exec(camp.photoCredit);
-  // последнее слово перед ссылкой («Викисклад») становится ссылкой на страницу снимка
-  const caption = link
-    ? esc(credit).replace(/([^\s.]+)\s*$/, `<a class="lk" href="${esc(link[1])}" target="_blank" rel="noopener">$1</a>`)
-    : esc(credit);
   return `<figure class="photo photo--camp">
       <a href="${src}" target="_blank" rel="noopener" title="Открыть снимок целиком">
-        <img src="${src}" alt="${esc(credit.split('. ')[0] || camp.name)}" loading="lazy"></a>
-      ${caption ? `<figcaption class="photo__credit">${caption}</figcaption>` : ''}
+        <img src="${src}" alt="Фотография: ${esc(camp.name)}" loading="lazy"></a>
     </figure>`;
 }
 
@@ -85,7 +71,5 @@ export function renderCamp(container, camp, personById) {
     </div>
     ${where}
     ${camp.description ? field('Описание', paragraph(camp.description)) : ''}
-    ${camp.people.length ? field('Военнопленные 61 сд в этом лагере', peopleList(camp, personById)) : ''}
-    ${camp.sources.length ? field('Источники', `<ul class="stamps">${camp.sources.map(s =>
-      `<li class="stamp typed">${linked(s, 'stamp__lk')}</li>`).join('')}</ul>`) : ''}`;
+    ${camp.people.length ? field('Военнопленные 61 сд в этом лагере', peopleList(camp, personById)) : ''}`;
 }

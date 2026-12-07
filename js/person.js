@@ -28,9 +28,9 @@ function sheetNo(n) {
 function photo(p) {
   if (p.photo) {
     return `<figure class="photo"><img src="img/people/${esc(p.photo)}"
-      alt="Фотография: ${esc(p.name)}" width="96" height="128"></figure>`;
+      alt="Фотография: ${esc(p.name)}" width="132" height="176"></figure>`;
   }
-  return `<figure class="photo photo--empty"><img src="img/portrait.svg" alt="" width="96" height="122">
+  return `<figure class="photo photo--empty"><img src="img/portrait.svg" alt="" width="132" height="168">
     <figcaption class="visually-hidden">Фотографии нет</figcaption></figure>`;
 }
 
@@ -70,7 +70,7 @@ export function renderSummary(container, p, campById) {
       <h1 class="form-title">Сведения</h1>
       <p class="form-subtitle">о военнопленном</p>
     </header>
-    <div class="person-top">
+    <div class="person-top${p.photo ? ' has-portrait' : ''}">
       <div>
         ${field('1. Фамилия, имя, отчество', `<p class="field__value typed ruled">
           <span class="fio__surname">${esc(p.surname.toUpperCase())}</span> ${esc(p.given)}</p>`)}

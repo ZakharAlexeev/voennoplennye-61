@@ -108,6 +108,11 @@ SECTIONS = [
     ]),
 ]
 LIST_FIELDS = {"sources", "pamyatNaroda"}
+# Что читается и проверяется, но на сайт не идёт (решение автора, 06.12.2026):
+# источники у людей и мест и подписи к фото мест.
+HIDDEN_SECTIONS = {"sources"}
+HIDDEN_PERSON_FIELDS = {"sources", "pamyatNaroda"}
+HIDDEN_CAMP_FIELDS = {"sources", "photoCredit"}
 # Служебные столбцы листа «Карточки»
 SERVICE_COLUMNS = {"n": "№", "name": "ФИО", "photo": "Фото"}
 
@@ -449,7 +454,9 @@ def main():
     # Образец карточки идёт в JSON вместе с людьми: подписи граф задаются только здесь
     schema = [{"key": key, "title": title,
                "fields": [{"key": f, "label": label} for f, _h, label in graphs]}
-              for key, title, graphs in SECTIONS]
+              for key, title, graphs in SECTIONS if key not in HIDDEN_SECTIONS]
+    people = [{k: v for k, v in p.items() if k not in HIDDEN_PERSON_FIELDS} for p in people]
+    camps = [{k: v for k, v in c.items() if k not in HIDDEN_CAMP_FIELDS} for c in camps]
     people_out = {"sections": schema, "people": people}
 
     assert_no_hidden(people_out, "people.json")

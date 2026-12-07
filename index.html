@@ -40,11 +40,6 @@
       <!-- Левый лист: схема (карта Leaflet) -->
       <section class="sheet sheet--map" aria-label="Схема мест содержания">
         <div class="map-frame">
-          <!-- Верхнее поле листа: заголовок карты -->
-          <div class="map-head" aria-hidden="true">
-            <p class="map-head__title">Центральная и Восточная Европа</p>
-            <p class="map-head__sub">Государственные границы на 1945 г.</p>
-          </div>
           <div id="map"></div>
           <!-- Нижнее поле листа: линейный масштаб (переносится сюда из Leaflet) -->
           <div class="map-foot" id="map-foot"></div>
@@ -69,7 +64,18 @@
       <!-- Сгиб с прошивкой (декор) -->
       <div class="fold" aria-hidden="true"></div>
 
-      <!-- Правый лист: бланк (опись, сведения, справка). Под ним два листа стопки -->
+      <!-- Затемнение схемы под вытянутой описью (только телефон) -->
+      <div class="map-shade" id="map-shade" aria-hidden="true"></div>
+
+      <!-- Правый лист: бланк (опись, сведения, справка). Под ним два листа стопки.
+           На компьютере обёртка .drawer не видна (display:contents),
+           на телефоне это шторка снизу (DESIGN 5.3) -->
+      <div class="drawer" id="drawer">
+      <button class="drawer__grip" id="drawer-grip" type="button" aria-controls="sheet" aria-expanded="false" aria-label="Развернуть лист"></button>
+      <button class="drawer__bar" id="drawer-bar" type="button" aria-controls="sheet">
+        <span class="drawer__title" id="drawer-title">Опись дела</span>
+        <span class="drawer__count typed" id="drawer-count"></span>
+      </button>
       <div class="stack" aria-hidden="true">
         <div class="stack__sheet stack__sheet--2"></div>
         <div class="stack__sheet stack__sheet--1"></div>
@@ -79,11 +85,11 @@
           <!-- Содержимое подставляет js/ -->
           <p class="sheet__loading">Загрузка…</p>
         </div>
-        <div class="sheet__aging" aria-hidden="true"></div>
       </main>
 
       <!-- Закладки листа (появляются у карточки человека) -->
       <nav class="tabs" id="tabs" aria-label="Разделы дела"></nav>
+      </div>
     </div>
   </div>
 

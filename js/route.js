@@ -93,7 +93,7 @@ function segmentSVG(a, b, rand, k) {
 const overlap = (r, q, gap) => !(r.x2 + gap <= q.x1 || q.x2 + gap <= r.x1 || r.y2 + gap <= q.y1 || q.y2 + gap <= r.y1);
 
 /**
- * Жадно, по порядку пути: справа → слева → справа ниже → слева ниже →
+ * Жадно, по порядку пути (прежнее место — первым): справа → слева → справа ниже → слева ниже →
  * справа выше → слева выше. Берётся первое место без пересечений и в пределах
  * рамки; если такого нет — место с наименьшим числом помех (сначала — внутри рамки).
  */
@@ -104,7 +104,10 @@ function placeSlips(stops, size) {
   for (const s of stops) {
     const { w, h } = s.slipSize, { x, y } = s.cp;
     let best = null, bestScore = Infinity;
-    for (const [side, dy] of cands) {
+    // прежнее место полоски пробуем первым: при сдвиге и масштабе она не перескакивает,
+    // пока на старом месте ей ничто не мешает
+    const order = s.place ? [[s.place.side, s.place.dy], ...cands.filter(([sd, d]) => sd !== s.place.side || d !== s.place.dy)] : cands;
+    for (const [side, dy] of order) {
       const x1 = side === 'r' ? x - 13 : x + 13 - w;
       const r = { x1, y1: y - h / 2 + dy, x2: x1 + w, y2: y + h / 2 + dy, side, dy };
       const outside = r.x1 < 4 || r.y1 < 4 || r.x2 > size.x - 4 || r.y2 > size.y - 4;
@@ -116,6 +119,7 @@ function placeSlips(stops, size) {
     }
     placed.push(best);
     s.slipRect = best;
+    s.place = { side: best.side, dy: best.dy };
   }
 }
 
@@ -123,7 +127,7 @@ function placeSlips(stops, size) {
 
 /**
  * Создаёт объект пути на карте. markersLayer — { cluster, markers } из addCampMarkers.
- * hooks.onOpenCamp(campId), hooks.onHover(orders|null).
+ * hooks.onOpenCamp(campId), hooks.onHover(orders|null), hooks.covered() — сколько px снизу закрыто шторкой.
  */
 export function createRoute(map, markersLayer, hooks) {
   for (const [name, z, blend] of PANES) {
@@ -155,8 +159,10 @@ export function createRoute(map, markersLayer, hooks) {
      Слои берём с запасом M px со всех сторон, чтобы при сдвиге и смене размера
      окна края затемнения не показывались */
   const M = 400;
+  let lampOrigin = null;      // где сейчас левый верхний угол слоёв (в координатах слоя)
   function placeLamp() {
     const size = map.getSize(), origin = map.containerPointToLayerPoint([-M, -M]);
+    lampOrigin = origin;
     for (const el of Object.values(lamp)) {
       L.DomUtil.setPosition(el, origin);
       el.style.width = size.x + 2 * M + 'px';
@@ -172,15 +178,18 @@ export function createRoute(map, markersLayer, hooks) {
     st.setProperty('--lamp-ry', `${(se.y - nw.y) / 2 + 150}px`);
   }
 
+  let svgOrigin = null, drawnZoom = null;
   /* Нить по порядку пути; отрезок i ведёт к месту i+1 */
   function drawThread() {
     const path = current?.path || [];
-    if (path.length < 2) { svg.innerHTML = ''; return; }
+    if (path.length < 2) { svg.innerHTML = ''; svgOrigin = null; return; }
     const k = phone.matches ? .85 : 1;
     const pts = path.map(s => map.latLngToLayerPoint(s.latlng));
     const minX = Math.min(...pts.map(p => p.x)) - 40, minY = Math.min(...pts.map(p => p.y)) - 40;
     const w = Math.max(...pts.map(p => p.x)) + 40 - minX, h = Math.max(...pts.map(p => p.y)) + 40 - minY;
-    L.DomUtil.setPosition(svg, L.point(minX, minY));
+    L.DomUtil.setTransform(svg, L.point(minX, minY), 1);
+    svgOrigin = map.layerPointToLatLng([minX, minY]);   // верхний левый угол — для анимации масштаба
+    drawnZoom = map.getZoom();                           // масштаб, на котором нить нарисована
     svg.setAttribute('width', w);
     svg.setAttribute('height', h);
     svg.setAttribute('viewBox', `${minX} ${minY} ${w} ${h}`);
@@ -201,7 +210,7 @@ export function createRoute(map, markersLayer, hooks) {
     const short = phone.matches;              // на телефоне — только номер
     const rand = rng(23);
     for (const s of current.tacks) {
-      const el = L.DomUtil.create('div', 'route-slip', slipsEl);
+      const el = L.DomUtil.create('div', 'route-slip leaflet-zoom-animated', slipsEl);
       el.innerHTML = `<span class="route-slip__n">${s.orders.join(', ')}.</span>` +
         (short ? '' : `<span class="route-slip__t">${esc(s.label)}</span>`);
       el.style.setProperty('--tilt', `${((rand() * 2 - 1) * 1.1).toFixed(2)}deg`);
@@ -209,25 +218,59 @@ export function createRoute(map, markersLayer, hooks) {
       s.cp = map.latLngToContainerPoint(s.latlng);
       s.slipSize = { w: el.offsetWidth, h: 24 };
     }
-    placeSlips(current.tacks, map.getSize());
+    // на телефоне низ схемы закрыт шторкой: полоски раскладываем в видимой части
+    const size = map.getSize(), covered = hooks.covered?.() || 0;
+    placeSlips(current.tacks, L.point(size.x, Math.max(120, size.y - covered)));
     for (const s of current.tacks) {
       const r = s.slipRect, el = s.slipEl;
       el.classList.toggle('is-left', r.side === 'l');
       el.classList.toggle('is-shifted', r.dy !== 0);   // не у своей кнопки — держит маленькая
       L.DomUtil.setPosition(el, map.containerPointToLayerPoint([r.x1, r.y1]));
+      s.slipOff = L.point(r.x1 - s.cp.x, r.y1 - s.cp.y);   // сдвиг от кнопки — для анимации масштаба
       if (current.shown.has(s)) el.classList.add('is-in', 'is-instant');
     }
   }
 
-  map.on('move zoom resize', placeLamp);
-  // во время анимации масштаба нить и полоски прячем и рисуем заново после неё
-  map.on('zoomanim', () => { svg.style.visibility = slipsEl.style.visibility = 'hidden'; });
-  // после любой смены вида (масштаб, сдвиг, размер окна) — показать и перерисовать;
+  // Слои лампы лежат в слое карты и едут вместе с ней сами. Пересчитываем их
+  // (это перерисовка больших градиентов) не на каждый кадр сдвига, а только когда
+  // запас по краю почти израсходован, и в конце движения
+  map.on('move', () => {
+    if (!lampOrigin) return placeLamp();
+    const p = map.layerPointToContainerPoint(lampOrigin);
+    if (Math.abs(p.x + M) > M * .6 || Math.abs(p.y + M) > M * .6) placeLamp();
+  });
+  map.on('moveend zoomend resize viewreset', placeLamp);
+  // Во время анимации масштаба нить масштабируется вместе с картой (как слои Leaflet),
+  // а полоски едут за своими кнопками, не растягиваясь (как метки); после анимации всё раскладывается заново
+  svg.classList.add('leaflet-zoom-animated');
+  map.on('zoomanim', e => {
+    for (const t of current?.tacks || []) {
+      if (t.slipEl && t.slipOff) L.DomUtil.setPosition(t.slipEl, map._latLngToNewLayerPoint(t.latlng, e.zoom, e.center).add(t.slipOff));
+    }
+    if (!svgOrigin) return;
+    const pos = map._latLngToNewLayerPoint(svgOrigin, e.zoom, e.center);
+    // масштаб считаем от того, на котором нить нарисована: после щипка карта уже
+    // на дробном масштабе, и «от текущего» нить сначала улетала бы не туда
+    L.DomUtil.setTransform(svg, pos, map.getZoomScale(e.zoom, drawnZoom ?? map.getZoom()));
+  });
+  // Щипок двумя пальцами (и масштаб без анимации) идёт событиями zoom, без zoomanim:
+  // на каждом шаге растягиваем нить и двигаем полоски за кнопками, как при анимации
+  map.on('zoom', () => {
+    if (!current || map._animatingZoom) return;
+    for (const t of current.tacks) {
+      if (t.slipEl && t.slipOff) L.DomUtil.setPosition(t.slipEl, map.latLngToLayerPoint(t.latlng).add(t.slipOff));
+    }
+    if (svgOrigin && drawnZoom != null) {
+      L.DomUtil.setTransform(svg, map.latLngToLayerPoint(svgOrigin), map.getZoomScale(map.getZoom(), drawnZoom));
+    }
+  });
+  // после любой смены вида (масштаб, сдвиг, размер окна) — перерисовать начисто;
   // zoomend приходит не всегда (например, если анимацию прервал новый вид)
   map.on('zoomend moveend viewreset resize', () => {
-    svg.style.visibility = slipsEl.style.visibility = '';
     if (current) { drawThread(); drawSlips(); }
   });
+  // шторка на телефоне сдвинулась — полоски раскладываются заново
+  window.addEventListener('drawerchange', () => { if (current?.pinned) drawSlips(); });
   // ширина полоски зависит от шрифта: после его загрузки раскладываем заново
   document.fonts?.addEventListener('loadingdone', () => { if (current) drawSlips(); });
 
@@ -340,8 +383,9 @@ export function createRoute(map, markersLayer, hooks) {
     current = { person, tacks, path, bounds, hidden, layer, shown: new Set() };
     const me = current;
 
-    // после полёта: кнопки втыкаются по порядку пути, шаг 120 мс,
-    // отрезок нити к очередной кнопке натягивается
+    // кнопки втыкаются по порядку пути с шагом STEP; нить от кнопки к следующей
+    // натягивается всё это время и доходит до неё ровно к моменту, когда та втыкается
+    const STEP = 400;
     const pinAll = () => {
       if (current !== me || me.pinned) return;
       me.pinned = true;
@@ -349,13 +393,16 @@ export function createRoute(map, markersLayer, hooks) {
       document.fonts?.ready.then(() => { if (current === me) drawSlips(); });
       layer.addTo(map);
       const segs = svg.querySelectorAll('.thread__seg');
-      path.forEach((s, i) => later(() => {
-        if (current !== me) return;
-        me.shown.add(s);
-        s.marker._icon?.classList.add('is-in');
-        s.slipEl?.classList.add('is-in');
-        if (i > 0) segs[i - 1]?.classList.add('is-in');
-      }, animate ? i * 120 : 0));
+      path.forEach((s, i) => {
+        later(() => {
+          if (current !== me) return;
+          me.shown.add(s);
+          s.marker._icon?.classList.add('is-in');
+          s.slipEl?.classList.add('is-in');
+        }, animate ? i * STEP : 0);
+        if (i > 0) later(() => { if (current === me) segs[i - 1]?.classList.add('is-in'); },
+          animate ? (i - 1) * STEP + 60 : 0);
+      });
     };
 
     // карта остаётся на месте (решение автора): без перелёта к пути

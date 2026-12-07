@@ -53,22 +53,14 @@ export function createMap(el) {
     keyboard: true,
   });
 
-  L.tileLayer('tiles/{z}/{x}/{y}.jpg', {
+  L.tileLayer('tiles/{z}/{x}/{y}.jpg?v=2', {   // v=2: тайлы с впечённой фактурой — не брать старые из кэша
     minZoom: 4, maxNativeZoom: 8, maxZoom: 9,   // на масштабе 9 увеличиваются тайлы 8-го
     bounds: MAX_BOUNDS, noWrap: true,
   }).addTo(map);
 
-  // Лист бумаги поверх тайлов (z-index 250): пятна, разводы, сгибы.
-  // Натянут на всю область карты и двигается вместе с местностью, как бумага,
-  // на которой карта напечатана. Смешивание «умножением» ставится на сам слой:
-  // у каждого слоя Leaflet свой контекст наложения
-  const sheetPane = map.createPane('sheet');
-  sheetPane.style.zIndex = 250;
-  sheetPane.style.pointerEvents = 'none';
-  sheetPane.style.mixBlendMode = 'multiply';
-  L.imageOverlay('img/texture/map-sheet-wide.jpg', MAX_BOUNDS, {
-    pane: 'sheet', interactive: false, className: 'map-sheet',
-  }).addTo(map);
+  // Лист бумаги (пятна, разводы, сгибы) впечён прямо в тайлы скриптом
+  // design/basemap/bake_sheet.py и двигается вместе с местностью. Отдельный слой
+  // с наложением «умножение» был слишком тяжёлым для телефонов.
 
   // Самый мелкий масштаб — тот, при котором нарисованная область ещё заполняет
   // всё окно карты: за её краем пустое поле. Зависит от размера окна
@@ -151,8 +143,8 @@ export function addCampMarkers(map, camps, onOpen) {
     const marker = L.marker([camp.lat, camp.lon], {
       icon: L.icon({
         iconUrl: `img/icons/marker-${kind}.svg`,
-        iconSize: [44, 44],
-        iconAnchor: [16, 30],          // остриё иглы в точке
+        iconSize: [55, 55],            // в 1,25 раза больше рисунка 44×44 (решение автора)
+        iconAnchor: [20, 38],          // остриё иглы в точке (16,30 в рисунке 44×44)
         className: 'marker',
       }),
       alt: camp.name,
@@ -160,7 +152,7 @@ export function addCampMarkers(map, camps, onOpen) {
     });
     marker.campId = camp.id;
     marker.bindTooltip(esc(camp.name), {
-      className: 'slip', direction: 'top', offset: [6, -26], opacity: 1,
+      className: 'slip', direction: 'top', offset: [8, -33], opacity: 1,
     });
     marker.on('click', () => {
       if (noHover.matches && lastTapped !== marker) {
@@ -220,11 +212,13 @@ export function createPencil(map) {
   pane.style.pointerEvents = 'none';
   let mark = null;
   return {
-    show(lat, lon) {
+    /** onTack — место отмечено кнопкой пути (центр кнопки в точке);
+        иначе это булавка, и обвод центрируется на её рисунке, а не на острие */
+    show(lat, lon, { onTack = false } = {}) {
       this.hide();
       mark = L.marker([lat, lon], {
         pane: 'pencil', interactive: false, keyboard: false,
-        icon: L.icon({ iconUrl: 'img/icons/pencil-circle.svg', iconSize: [58, 58], iconAnchor: [29, 29], className: 'pencil' }),
+        icon: L.icon({ iconUrl: 'img/icons/pencil-circle.svg', iconSize: onTack ? [80, 80] : [64, 64], iconAnchor: onTack ? [40, 40] : [25, 42], className: 'pencil' }),
       }).addTo(map);
     },
     hide() { if (mark) { mark.remove(); mark = null; } },
