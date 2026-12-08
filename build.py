@@ -114,6 +114,10 @@ HIDDEN_SECTIONS = {"sources", "discrepancies"}
 HIDDEN_PERSON_FIELDS = {"sources", "pamyatNaroda", "discrepancies"}
 HIDDEN_CAMP_FIELDS = {"sources", "photoCredit"}
 
+# Общая начальная точка пути у всех (решение автора 08.12.2026): нить начинается
+# в Пензе. Без номера, в графу 5 не входит, в таблице её нет — задаётся только здесь.
+START = {"name": "Пенза", "lat": 53.2007, "lon": 45.0046}
+
 
 def cc_credit(camp):
     """Подпись под фото — только для снимков под лицензией CC (её требует лицензия;
@@ -419,8 +423,19 @@ def check_and_link(people, camps):
 
 def assert_no_hidden(obj, path):
     """Последняя страховка: в JSON не должно остаться фигурных скобок {{ }}."""
-    text = json.dumps(obj, ensure_ascii=False)
-    if "{{" in text or "}}" in text:
+    # проверяем сами строки, а не текст JSON: в нём «}}» бывает просто концом
+    # вложенного объекта
+    def strings(x):
+        if isinstance(x, str):
+            yield x
+        elif isinstance(x, dict):
+            for k, v in x.items():
+                yield k
+                yield from strings(v)
+        elif isinstance(x, list):
+            for v in x:
+                yield from strings(v)
+    if any("{{" in s or "}}" in s for s in strings(obj)):
         error(f"{path}: в готовых данных остались скобки {{{{ }}}} — JSON не записан.")
 
 
@@ -469,7 +484,7 @@ def main():
               for key, title, graphs in SECTIONS if key not in HIDDEN_SECTIONS]
     people = [{k: v for k, v in p.items() if k not in HIDDEN_PERSON_FIELDS} for p in people]
     camps = [{**{k: v for k, v in c.items() if k not in HIDDEN_CAMP_FIELDS}, **cc_credit(c)} for c in camps]
-    people_out = {"sections": schema, "people": people}
+    people_out = {"sections": schema, "people": people, "start": START}
 
     assert_no_hidden(people_out, "people.json")
     assert_no_hidden(camps, "camps.json")

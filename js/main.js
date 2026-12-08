@@ -106,6 +106,7 @@ async function start() {
   const route = createRoute(map, markers, {
     onOpenCamp: openCamp,
     covered: () => drawer.covered,
+    start: data.start,                 // Пенза — начало нити у всех
     onHover: orders => {
       content.querySelectorAll('.route__item').forEach(li =>
         li.classList.toggle('is-hot', !!orders && orders.includes(Number(li.dataset.order))));

@@ -213,8 +213,11 @@ function createRoute(map, markersLayer, hooks) {
     const rand = rng(23);
     for (const s of current.tacks) {
       const el = L.DomUtil.create('div', 'route-slip leaflet-zoom-animated', slipsEl);
-      el.innerHTML = `<span class="route-slip__n">${s.orders.join(', ')}.</span>` +
-        (short ? '' : `<span class="route-slip__t">${esc(s.label)}</span>`);
+      // у начальной точки номера нет — только название (и на телефоне тоже)
+      el.innerHTML = s.start
+        ? `<span class="route-slip__t">${esc(s.label)}</span>`
+        : `<span class="route-slip__n">${s.orders.join(', ')}.</span>` +
+          (short ? '' : `<span class="route-slip__t">${esc(s.label)}</span>`);
       el.style.setProperty('--tilt', `${((rand() * 2 - 1) * 1.1).toFixed(2)}deg`);
       s.slipEl = el;
       s.cp = map.latLngToContainerPoint(s.latlng);
@@ -359,18 +362,27 @@ function createRoute(map, markersLayer, hooks) {
       return;
     }
 
+    // Общая начальная точка (Пенза, решение автора): нить начинается в ней.
+    // Без номера, не ссылка на справку, в графу 5 не входит
+    if (hooks.start) {
+      const st = { camp: null, start: true, latlng: L.latLng(hooks.start.lat, hooks.start.lon),
+                   orders: [], label: hooks.start.name, liberation: false };
+      tacks.unshift(st); path.unshift(st);
+    }
+
     // метки этих мест прячем: вместо них кнопки пути
     const hidden = [];
     for (const s of tacks) {
+      if (!s.camp) continue;
       const m = markersLayer.markers.get(s.camp.id);
       if (m) { markersLayer.cluster.removeLayer(m); hidden.push(m); }
     }
 
     const layer = L.layerGroup();
     for (const s of tacks) {
-      const label = `Точка пути ${s.orders.join(', ')}: ${s.camp.name}`;
+      const label = s.start ? `Начало пути: ${s.label}` : `Точка пути ${s.orders.join(', ')}: ${s.camp.name}`;
       s.marker = L.marker(s.latlng, {
-        pane: 'tacks', keyboard: true, title: label, alt: label,
+        pane: 'tacks', keyboard: !s.start, interactive: !s.start, title: label, alt: label,
         icon: L.icon({
           iconUrl: `img/icons/${s.liberation ? 'tack-liberation' : 'tack'}.svg`,
           iconSize: [44, 44], iconAnchor: [22, 22], className: 'tack',

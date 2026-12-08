@@ -54,6 +54,7 @@ async function loadData() {
   const people = [...peopleFile.people].sort((a, b) => a.n - b.n);
   return {
     sections: peopleFile.sections,
+    start: peopleFile.start ?? null,     // общая начальная точка пути (Пенза), без номера
     people,
     camps,
     personById: new Map(people.map(p => [p.id, p])),
