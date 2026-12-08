@@ -3,10 +3,12 @@
    DESIGN.md, разделы 6.7, 6.9, 9.
    ========================================================================== */
 
-import { esc } from './data.js';
 
+(() => {
+'use strict';
+const { esc } = POW;   // из data.js
 /* Начальный вид: от Киля до Орла, от Балтики до Австрии */
-export const INITIAL_BOUNDS = [[46.3, 9.6], [55.7, 36.4]];
+const INITIAL_BOUNDS = [[46.3, 9.6], [55.7, 36.4]];
 
 /* Тип места (из листа «Лагеря») → значок булавки */
 const TYPE_ICON = {
@@ -24,7 +26,7 @@ const TYPE_ICON = {
 };
 
 /* Строки условных знаков: значок и подпись */
-export const LEGEND = [
+const LEGEND = [
   ['capture', 'место пленения'],
   ['camp', 'лагерь, шталаг'],
   ['oflag', 'офлаг'],
@@ -44,7 +46,7 @@ const MAX_BOUNDS = [[38, -2], [63, 50]];
  * Подложка — готовые тайлы-картинки в папке tiles/ (стиль листа карты РККА,
  * нарисованы скриптом design/basemap/render.py). Внешних сервисов нет.
  */
-export function createMap(el) {
+function createMap(el) {
   const map = L.map(el, {
     zoomControl: false,
     attributionControl: false,
@@ -53,7 +55,8 @@ export function createMap(el) {
     keyboard: true,
   });
 
-  L.tileLayer('tiles/{z}/{x}/{y}.jpg?v=2', {   // v=2: тайлы с впечённой фактурой — не брать старые из кэша
+  // v=2: тайлы с впечённой фактурой — не брать старые из кэша (с диска, file://, без приписки)
+  L.tileLayer(location.protocol === 'file:' ? 'tiles/{z}/{x}/{y}.jpg' : 'tiles/{z}/{x}/{y}.jpg?v=2', {
     minZoom: 4, maxNativeZoom: 8, maxZoom: 9,   // на масштабе 9 увеличиваются тайлы 8-го
     bounds: MAX_BOUNDS, noWrap: true,
   }).addTo(map);
@@ -65,7 +68,12 @@ export function createMap(el) {
   // Самый мелкий масштаб — тот, при котором нарисованная область ещё заполняет
   // всё окно карты: за её краем пустое поле. Зависит от размера окна
   const limitZoomOut = () => {
+    // без округления до шага 0,25: иначе на телефоне предел вверх до 5,0, и длинный
+    // путь при автоприближении не помещается в узкий экран
+    const snap = map.options.zoomSnap;
+    map.options.zoomSnap = 0;
     const z = Math.max(4, map.getBoundsZoom(MAX_BOUNDS, true));
+    map.options.zoomSnap = snap;
     map.setMinZoom(z);
     if (map.getZoom() < z) map.setZoom(z, { animate: false });
   };
@@ -74,6 +82,25 @@ export function createMap(el) {
   // Контейнер карты меняет размер вместе с раскладкой (шрифты, поворот экрана) —
   // сообщаем Leaflet, иначе часть карты останется старого размера
   new ResizeObserver(() => { map.invalidateSize(); limitZoomOut(); }).observe(el);
+
+  // На телефоне низ схемы закрыт шторкой. Разрешаем сдвинуть карту вниз на высоту
+  // шторки: пустое поле за краем нарисованной области уходит под шторку и не видно,
+  // а путь можно поднять в открытую часть экрана (иначе на самом мелком масштабе
+  // карта стоит впритык и не двигается по вертикали)
+  let coverOf = () => 0;
+  const applyCover = (z = map.getZoom()) => {
+    const px = coverOf();
+    if (!px) { map.setMaxBounds(MAX_BOUNDS); return; }
+    const p = map.project(L.latLng(MAX_BOUNDS[0]), z).add([0, px]);
+    map.setMaxBounds([[map.unproject(p, z).lat, MAX_BOUNDS[0][1]], MAX_BOUNDS[1]]);
+  };
+  map.on('zoomend', () => applyCover());
+  map.bottomCover = {
+    /** fn() — сколько px снизу закрыто */
+    set(fn) { coverOf = fn; applyCover(); },
+    /** пересчитать; z — масштаб, на который карта сейчас полетит */
+    apply(z) { if (z == null && map._flyToFrame) return; applyCover(z); },   // посреди полёта не трогаем: сдвиг прервал бы его
+  };
   return map;
 }
 
@@ -81,7 +108,7 @@ export function createMap(el) {
  * Линейный масштаб «0 100 200 300 км» в нижнем поле листа (DESIGN.md, раздел 9).
  * Своя простая линейка вместо L.control.scale: у той одна подпись и латиница.
  */
-export function addScale(map, footEl) {
+function addScale(map, footEl) {
   // Длина линейки в км → допустимое число делений (от большего к меньшему)
   const CHOICES = [[1000, [4, 2]], [500, [5, 1]], [300, [3, 1]], [200, [2, 1]],
                    [100, [2, 1]], [50, [2, 1]], [20, [2, 1]], [10, [2, 1]]];
@@ -123,7 +150,7 @@ const noHover = window.matchMedia('(hover: none)');
  * onOpen(campId) вызывается при выборе метки.
  * Возвращает { cluster, markers: Map(campId → marker) }.
  */
-export function addCampMarkers(map, camps, onOpen) {
+function addCampMarkers(map, camps, onOpen) {
   const cluster = L.markerClusterGroup({
     maxClusterRadius: 40,
     showCoverageOnHover: false,
@@ -182,7 +209,7 @@ export function addCampMarkers(map, camps, onOpen) {
 }
 
 /** Кнопки «+» и «−» на листе; гаснут на пределе масштаба. */
-export function bindZoomButtons(map, btnIn, btnOut) {
+function bindZoomButtons(map, btnIn, btnOut) {
   btnIn.addEventListener('click', () => map.zoomIn());
   btnOut.addEventListener('click', () => map.zoomOut());
   const update = () => {
@@ -194,7 +221,7 @@ export function bindZoomButtons(map, btnIn, btnOut) {
 }
 
 /** Заполняет список условных знаков; на телефоне — раскрытие по кнопке. */
-export function renderLegend(listEl, legendEl) {
+function renderLegend(listEl, legendEl) {
   listEl.innerHTML = LEGEND.map(([kind, label]) => `
     <li><span class="legend__icon"><img src="img/icons/marker-${kind}.svg" alt=""></span>${label}</li>`).join('');
   const btn = legendEl.querySelector('.legend__toggle');
@@ -206,7 +233,7 @@ export function renderLegend(listEl, legendEl) {
 
 /** Красный карандашный обвод вокруг выбранного места (DESIGN 6.6, 8.5: сразу, без анимации).
     Отдельный слой поверх меток и кнопок: работает и для метки в кластере, и для кнопки пути. */
-export function createPencil(map) {
+function createPencil(map) {
   const pane = map.createPane('pencil');
   pane.style.zIndex = 645;
   pane.style.pointerEvents = 'none';
@@ -224,3 +251,6 @@ export function createPencil(map) {
     hide() { if (mark) { mark.remove(); mark = null; } },
   };
 }
+
+Object.assign(POW, { INITIAL_BOUNDS, LEGEND, createMap, addScale, addCampMarkers, bindZoomButtons, renderLegend, createPencil });
+})();

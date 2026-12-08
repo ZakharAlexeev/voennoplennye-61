@@ -97,6 +97,9 @@ ul,ol{list-style:none}
 @media (max-width:767px){
   .typed{filter:none; -webkit-mask-image:none; mask-image:none}
 }
+/* Сайт открыт с диска (file://, класс ставит index.html): маску-картинку браузер
+   там не грузит и прячет текст целиком — обходимся без неё */
+.is-file .typed{-webkit-mask-image:none; mask-image:none}
 /* Линовка под машинописью — полосы через каждые 28 px */
 .ruled{ line-height:28px;
   background-image:repeating-linear-gradient(to bottom, transparent 0 27px, var(--rule) 27px 28px); }

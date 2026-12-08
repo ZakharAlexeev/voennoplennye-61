@@ -109,10 +109,22 @@ SECTIONS = [
 ]
 LIST_FIELDS = {"sources", "pamyatNaroda"}
 # Что читается и проверяется, но на сайт не идёт (решение автора, 06.12.2026):
-# источники у людей и мест и подписи к фото мест.
-HIDDEN_SECTIONS = {"sources"}
-HIDDEN_PERSON_FIELDS = {"sources", "pamyatNaroda"}
+# источники у людей и мест и подписи к фото мест; с 07.12.2026 — и «Разночтения».
+HIDDEN_SECTIONS = {"sources", "discrepancies"}
+HIDDEN_PERSON_FIELDS = {"sources", "pamyatNaroda", "discrepancies"}
 HIDDEN_CAMP_FIELDS = {"sources", "photoCredit"}
+
+
+def cc_credit(camp):
+    """Подпись под фото — только для снимков под лицензией CC (её требует лицензия;
+    решение автора 08.12.2026). Из столбца K берётся «Фото: автор, CC …» и ссылка
+    на Викисклад; у снимков в общественном достоянии подписи нет."""
+    text = camp.get("photoCredit") or ""
+    m = re.search(r"Фото:\s*(.+?,\s*CC [A-Z-]+ \d\.\d)", text)
+    if not (camp.get("photo") and m):
+        return {}
+    url = re.search(r"https?://\S+", text)
+    return {"photoCredit": f"Фото: {m.group(1)}", "photoUrl": url.group(0) if url else None}
 # Служебные столбцы листа «Карточки»
 SERVICE_COLUMNS = {"n": "№", "name": "ФИО", "photo": "Фото"}
 
@@ -456,7 +468,7 @@ def main():
                "fields": [{"key": f, "label": label} for f, _h, label in graphs]}
               for key, title, graphs in SECTIONS if key not in HIDDEN_SECTIONS]
     people = [{k: v for k, v in p.items() if k not in HIDDEN_PERSON_FIELDS} for p in people]
-    camps = [{k: v for k, v in c.items() if k not in HIDDEN_CAMP_FIELDS} for c in camps]
+    camps = [{**{k: v for k, v in c.items() if k not in HIDDEN_CAMP_FIELDS}, **cc_credit(c)} for c in camps]
     people_out = {"sections": schema, "people": people}
 
     assert_no_hidden(people_out, "people.json")
@@ -496,11 +508,16 @@ def main():
         return
 
     out_dir.mkdir(exist_ok=True)
-    (out_dir / "people.json").write_text(
-        json.dumps(people_out, ensure_ascii=False, indent=1), encoding="utf-8")
-    (out_dir / "camps.json").write_text(
-        json.dumps(camps, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"Записано: {out_dir.relative_to(ROOT).as_posix()}/people.json, camps.json")
+    for name, obj in (("people", people_out), ("camps", camps)):
+        text = json.dumps(obj, ensure_ascii=False, indent=1)
+        (out_dir / f"{name}.json").write_text(text, encoding="utf-8")
+        # то же самое скриптом: сайт, открытый двойным щелчком по index.html (file://),
+        # JSON прочитать не может, а файл .js подключает (js/data.js)
+        (out_dir / f"{name}.js").write_text(
+            "/* Собрано build.py из таблицы. Руками не править. */\n"
+            f"(window.SITE_DATA = window.SITE_DATA || {{}})[{json.dumps(name)}] =\n{text};\n",
+            encoding="utf-8")
+    print(f"Записано: {out_dir.relative_to(ROOT).as_posix()}/people.json, camps.json (+ .js)")
 
 
 if __name__ == "__main__":

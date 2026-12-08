@@ -4,6 +4,9 @@
    Последовательность случайных чисел фиксирована (seed), край не «дрожит».
    ========================================================================== */
 
+
+(() => {
+'use strict';
 function raggedClip(w, h, seed) {
   let s = seed;
   const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
@@ -16,7 +19,7 @@ function raggedClip(w, h, seed) {
 }
 
 /** Делает край элементов неровным и пересчитывает его при изменении размера. */
-export function raggedEdges(elements) {
+function raggedEdges(elements) {
   const ro = new ResizeObserver(entries => {
     for (const e of entries) {
       const el = e.target;
@@ -30,3 +33,6 @@ export function raggedEdges(elements) {
     ro.observe(el);
   });
 }
+
+Object.assign(POW, { raggedEdges });
+})();

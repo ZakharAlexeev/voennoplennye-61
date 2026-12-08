@@ -364,7 +364,9 @@
     "period": null,
     "order": 5
    }
-  ]
+  ],
+  "photoCredit": "Фото: автор неизвестен (альбом Альберта Зоммера), CC BY-SA 4.0",
+  "photoUrl": "https://commons.wikimedia.org/wiki/File:Pelkinie_08_1941_01.tif"
  },
  {
   "id": "zamostye",
@@ -402,7 +404,9 @@
     "period": null,
     "order": 6
    }
-  ]
+  ],
+  "photoCredit": "Фото: Wojciech Domagała, CC BY-SA 4.0",
+  "photoUrl": "https://commons.wikimedia.org/wiki/File:%C5%9Awi%C4%99tokrzyskie_%C5%9Awi%C4%99ty_Krzy%C5%BC_-_cmentarz_je%C5%84c%C3%B3w_radzieckich_1.jpg"
  },
  {
   "id": "s308",
@@ -458,7 +462,9 @@
     "period": null,
     "order": 5
    }
-  ]
+  ],
+  "photoCredit": "Фото: Jacques Lahitte, CC BY 3.0",
+  "photoUrl": "https://commons.wikimedia.org/wiki/File:Lamsdorf_4.jpg"
  },
  {
   "id": "s18d",
@@ -540,7 +546,9 @@
     "period": null,
     "order": 5
    }
-  ]
+  ],
+  "photoCredit": "Фото: Huhu Uet, CC BY-SA 3.0",
+  "photoUrl": "https://commons.wikimedia.org/wiki/File:Wietzendorf_Mahnmal_Stalag_XD_310_01.jpg"
  },
  {
   "id": "torn",
@@ -609,7 +617,9 @@
     "period": "с 17.10.1941",
     "order": 5
    }
-  ]
+  ],
+  "photoCredit": "Фото: LutzBruno, CC BY 3.0",
+  "photoUrl": "https://commons.wikimedia.org/wiki/File:Mahnmal_Stalag_IVB-Speziallager_Nr1.jpg"
  },
  {
   "id": "s11c",
@@ -685,7 +695,9 @@
     "period": null,
     "order": 7
    }
-  ]
+  ],
+  "photoCredit": "Фото: Bezrogov, CC BY-SA 3.0",
+  "photoUrl": "https://commons.wikimedia.org/wiki/File:Hammelburg_20120909_04.JPG"
  },
  {
   "id": "s17a",

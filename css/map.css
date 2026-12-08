@@ -102,10 +102,13 @@
   .zoom__btn{width:44px; height:44px}
   /* низ схемы закрыт шторкой — кнопки масштаба справа вверху */
   .zoom{left:auto; right:12px; top:54px; bottom:auto; flex-direction:column}
-  /* на телефоне условные знаки — по кнопке (5.3) */
   .legend{left:12px; top:54px}
+}
+/* на телефоне и планшете условные знаки — по кнопке (5.3; на планшете — решение автора:
+   карта узкая, раскрытый список закрывал бы треть её) */
+@media (max-width:1023px){
   .legend__toggle{
-    display:block; height:44px; padding:0 15px; cursor:pointer;
+    display:block; height:44px; padding:0 15px; cursor:pointer; color:var(--ink);
     background:var(--paper-slip); border:1px solid var(--frame-2); font:16px var(--font-print);
   }
   .legend__body{display:none; margin-top:6px}

@@ -3,10 +3,12 @@
    #/person/{id} — «Сведения», #/person/{id}/{раздел} — лист раздела.
    ========================================================================== */
 
-import { esc } from './data.js';
 
+(() => {
+'use strict';
+const { esc } = POW;   // из data.js
 /** Рисует закладки человека; active — ключ раздела или 'summary'. */
-export function renderPersonTabs(nav, person, sections, active) {
+function renderPersonTabs(nav, person, sections, active) {
   const base = `#/person/${esc(person.id)}`;
   const tab = (href, label, key) => {
     const cur = key === active;
@@ -22,7 +24,7 @@ export function renderPersonTabs(nav, person, sections, active) {
 
 /** Закладки справки о месте (DESIGN 6.5): «← Фамилия», если пришли от человека,
     иначе «← Опись дела»; вторая — «Справка о лагере» (активна). */
-export function renderCampTabs(nav, camp, person) {
+function renderCampTabs(nav, camp, person) {
   const back = person
     ? `<a class="tab tab--back" href="#/person/${esc(person.id)}">← ${esc(person.surname)}</a>`
     : `<a class="tab tab--back" href="#/">← Опись дела</a>`;
@@ -34,8 +36,11 @@ export function renderCampTabs(nav, camp, person) {
 }
 
 /** Убирает закладки (опись). */
-export function clearTabs(nav) {
+function clearTabs(nav) {
   nav.innerHTML = '';
   nav.hidden = true;
   nav.closest('.folder')?.classList.remove('has-tabs');
 }
+
+Object.assign(POW, { renderPersonTabs, renderCampTabs, clearTabs });
+})();

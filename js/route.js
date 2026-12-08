@@ -4,9 +4,11 @@
    DESIGN.md, 6.8, раздел 7, 8.1–8.3; ТЗ 4.3.
    ========================================================================== */
 
-import { esc } from './data.js';
-import { shortName } from './person.js';
 
+(() => {
+'use strict';
+const { esc } = POW;   // из data.js
+const { shortName } = POW;   // из person.js
 /* Слои Leaflet поверх меток (у меток 600): затемнение, нить, полоски, кнопки */
 const PANES = [
   ['lampDark', 610, null], ['lampWarm', 611, 'soft-light'], ['lampGlow', 612, 'screen'],
@@ -129,7 +131,7 @@ function placeSlips(stops, size) {
  * Создаёт объект пути на карте. markersLayer — { cluster, markers } из addCampMarkers.
  * hooks.onOpenCamp(campId), hooks.onHover(orders|null), hooks.covered() — сколько px снизу закрыто шторкой.
  */
-export function createRoute(map, markersLayer, hooks) {
+function createRoute(map, markersLayer, hooks) {
   for (const [name, z, blend] of PANES) {
     const pane = map.createPane(name);
     pane.style.zIndex = z;
@@ -199,7 +201,7 @@ export function createRoute(map, markersLayer, hooks) {
     svg.innerHTML = html;
     // уже натянутые отрезки показываем сразу
     svg.querySelectorAll('.thread__seg').forEach((g, i) => {
-      if (current.shown.has(path[i + 1])) g.classList.add('is-in', 'is-instant');
+      if (current.segsIn.has(i)) g.classList.add('is-in', 'is-instant');
     });
   }
 
@@ -350,7 +352,7 @@ export function createRoute(map, markersLayer, hooks) {
 
     container.classList.add('is-dimmed');
     if (!tacks.length) {                // мест нет: ровное затемнение без лампы и нити
-      current = { person, tacks, path, bounds: null, hidden: [], layer: L.layerGroup(), shown: new Set() };
+      current = { person, tacks, path, bounds: null, hidden: [], layer: L.layerGroup(), shown: new Set(), segsIn: new Set() };
       container.classList.add('is-flat');
       svg.innerHTML = ''; slipsEl.innerHTML = '';
       placeLamp();
@@ -380,7 +382,7 @@ export function createRoute(map, markersLayer, hooks) {
       layer.addLayer(s.marker);
     }
     const bounds = L.latLngBounds(tacks.map(s => s.latlng));
-    current = { person, tacks, path, bounds, hidden, layer, shown: new Set() };
+    current = { person, tacks, path, bounds, hidden, layer, shown: new Set(), segsIn: new Set() };
     const me = current;
 
     // кнопки втыкаются по порядку пути с шагом STEP; нить от кнопки к следующей
@@ -392,7 +394,13 @@ export function createRoute(map, markersLayer, hooks) {
       drawThread(); drawSlips();
       document.fonts?.ready.then(() => { if (current === me) drawSlips(); });
       layer.addTo(map);
-      const segs = svg.querySelectorAll('.thread__seg');
+      // отрезок ищем в момент показа: если карта за это время сдвинулась,
+      // нить перерисована и старых элементов уже нет
+      const segIn = j => {
+        if (current !== me) return;
+        me.segsIn.add(j);
+        svg.querySelectorAll('.thread__seg')[j]?.classList.add('is-in');
+      };
       path.forEach((s, i) => {
         later(() => {
           if (current !== me) return;
@@ -400,12 +408,38 @@ export function createRoute(map, markersLayer, hooks) {
           s.marker._icon?.classList.add('is-in');
           s.slipEl?.classList.add('is-in');
         }, animate ? i * STEP : 0);
-        if (i > 0) later(() => { if (current === me) segs[i - 1]?.classList.add('is-in'); },
-          animate ? (i - 1) * STEP + 60 : 0);
+        if (i > 0) later(() => segIn(i - 1), animate ? (i - 1) * STEP + 60 : 0);
       });
     };
 
-    // карта остаётся на месте (решение автора): без перелёта к пути
+    // На компьютере и планшете карта остаётся на месте (решение автора).
+    // На телефоне карта сама подлетает к пути, чтобы он поместился над шторкой
+    // (DESIGN 5.3; решение автора 07.12.2026), а кнопки втыкаются уже после полёта (8.1).
+    if (phone.matches) {
+      const covered = hooks.covered?.() || 0;
+      // поля по бокам узкие: мельче масштаба, при котором карта заполняет экран, отдалить нельзя,
+      // и длинный путь (Забродин) с широкими полями уже не помещается
+      const fit = { paddingTopLeft: [16, 104], paddingBottomRight: [40, covered + 20], maxZoom: 7 };
+      let started = false;
+      const start = () => {
+        if (started || current !== me) return;
+        started = true;
+        container.classList.add('is-lit');
+        placeLamp();
+        later(pinAll, animate ? 50 : 0);
+      };
+      const { center, zoom } = map._getBoundsCenterZoom(bounds, fit);
+      map.bottomCover?.apply(zoom);         // пустое поле под шторкой — для конечного масштаба
+      if (animate) {
+        map.once('moveend', start);
+        later(start, 1100);                 // на случай, если карта уже на месте и не двинулась
+        map.flyTo(center, zoom, { duration: .75 });
+      } else {
+        map.setView(center, zoom, { animate: false });
+        start();
+      }
+      return;
+    }
     later(() => container.classList.add('is-lit'), animate ? 150 : 0);
     placeLamp();
     later(pinAll, animate ? 200 : 0);
@@ -413,3 +447,6 @@ export function createRoute(map, markersLayer, hooks) {
 
   return { show, clear, highlight, get person() { return current?.person ?? null; } };
 }
+
+Object.assign(POW, { createRoute });
+})();

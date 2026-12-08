@@ -100,7 +100,7 @@
 .sheet--form{z-index:2}
 .stack{position:absolute; inset:0; z-index:1; pointer-events:none}
 .tabs{
-  position:absolute; z-index:0; top:37px; left:calc(100% - 4px); width:157px;
+  position:absolute; z-index:0; top:37px; left:calc(100% - 4px); width:calc(var(--tabs-room) - 4px);   /* хвост не выходит за край экрана, даже при наведении */
   display:flex; flex-direction:column; gap:6px;
 }
 .tabs[hidden]{display:none}

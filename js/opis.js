@@ -2,8 +2,10 @@
    Внутренняя опись — список людей на правом листе (DESIGN.md, 6.1).
    ========================================================================== */
 
-import { cap, esc } from './data.js';
 
+(() => {
+'use strict';
+const { cap, esc } = POW;   // из data.js
 /** Одна строка описи — ссылка на лист человека. */
 function row(p) {
   const rank = p.summary.rank
@@ -21,7 +23,7 @@ function row(p) {
 }
 
 /** Рисует опись в контейнере. */
-export function renderOpis(container, people) {
+function renderOpis(container, people) {
   container.innerHTML = `
     <header class="form-head">
       <h1 class="form-title">Внутренняя опись</h1>
@@ -34,3 +36,6 @@ export function renderOpis(container, people) {
       ${people.map(p => `<div role="listitem">${row(p)}</div>`).join('')}
     </div>`;
 }
+
+Object.assign(POW, { renderOpis });
+})();

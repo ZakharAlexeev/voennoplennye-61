@@ -11,9 +11,12 @@
    На компьютере и планшете модуль ничего не делает.
    ========================================================================== */
 
+
+(() => {
+'use strict';
 const phone = window.matchMedia('(max-width: 767px)');
 
-export function createDrawer({ folder, drawer, grip, bar, title, count, sheet }) {
+function createDrawer({ folder, drawer, grip, bar, title, count, sheet }) {
   let view = 'opis';          // что лежит в шторке: opis | person | camp
   let state = 'peek';
 
@@ -112,3 +115,6 @@ export function createDrawer({ folder, drawer, grip, bar, title, count, sheet })
     get covered() { return phone.matches ? H() - topOf(state) : 0; },
   };
 }
+
+Object.assign(POW, { createDrawer });
+})();

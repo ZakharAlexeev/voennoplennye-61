@@ -5,16 +5,37 @@
    тогда данные берутся из папки data-test/ (она не публикуется).
    ========================================================================== */
 
+
+(() => {
+'use strict';
 function dataDir() {
   const p = new URLSearchParams(location.search).get('data');
   // только простое имя папки рядом с сайтом, без путей наружу
   return p && /^[a-z0-9-]+$/.test(p) ? p : 'data';
 }
 
+/* Через сервер (и на GitHub Pages) читаем JSON. Если сайт открыт двойным щелчком
+   по index.html (file://), браузер JSON читать не даёт — подключаем ту же выгрузку
+   в виде скрипта data/*.js (её пишет build.py рядом с JSON). */
 async function getJSON(url) {
+  if (location.protocol === 'file:') return getScriptData(url);
   const res = await fetch(url, { cache: 'no-cache' });   // всегда сверять с сервером: данные пересобираются
   if (!res.ok) throw new Error(`Не удалось загрузить ${url} (${res.status})`);
   return res.json();
+}
+
+function getScriptData(url) {
+  const name = url.replace(/^.*\//, '').replace(/\.json$/, '');
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = url.replace(/\.json$/, '.js');
+    s.onload = () => {
+      const d = window.SITE_DATA?.[name];
+      d ? resolve(d) : reject(new Error(`В ${s.src} нет данных`));
+    };
+    s.onerror = () => reject(new Error(`Не удалось загрузить ${s.src}`));
+    document.head.append(s);
+  });
 }
 
 /**
@@ -24,7 +45,7 @@ async function getJSON(url) {
  *   camps     — лагеря и места;
  *   personById, campById — словари для быстрого поиска.
  */
-export async function loadData() {
+async function loadData() {
   const dir = dataDir();
   const [peopleFile, camps] = await Promise.all([
     getJSON(`${dir}/people.json`),
@@ -43,12 +64,15 @@ export async function loadData() {
 /* --- Мелкие помощники для текста --- */
 
 /** Первая буква — заглавная («мл. лейтенант» → «Мл. лейтенант»). */
-export function cap(s) {
+function cap(s) {
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 }
 
 /** Экранирование текста для вставки в HTML. */
-export function esc(s) {
+function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, ch => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 }
+
+Object.assign(POW, { loadData, cap, esc });
+})();

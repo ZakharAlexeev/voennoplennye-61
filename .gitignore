@@ -23,3 +23,10 @@ data-test/
 # Тайлы карты: в репозитории одна копия — tiles/ (её показывает сайт).
 # design/basemap/tiles/ — то же самое, результат render.py
 design/basemap/tiles/
+
+# Рабочие документы автора — лежат в папке, но не публикуются (решение 08.12.2026)
+TZ.md
+DESIGN_BRIEF.md
+CLAUDE.md
+design/DESIGN.md
+

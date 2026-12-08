@@ -10,17 +10,19 @@
                                 закладка «← Фамилия» ведёт назад к нему.
    ========================================================================== */
 
-import { loadData } from './data.js';
-import { createMap, addScale, addCampMarkers, bindZoomButtons, renderLegend, createPencil } from './map.js';
-import { renderOpis } from './opis.js';
-import { renderSummary, renderSection } from './person.js';
-import { renderPersonTabs, renderCampTabs, clearTabs } from './tabs.js';
-import { renderCamp } from './camp.js';
-import { createDrawer } from './drawer.js';
-import { shortName } from './person.js';
-import { createRoute } from './route.js';
-import { raggedEdges } from './paper.js';
 
+(() => {
+'use strict';
+const { loadData } = POW;   // из data.js
+const { createMap, addScale, addCampMarkers, bindZoomButtons, renderLegend, createPencil } = POW;   // из map.js
+const { renderOpis } = POW;   // из opis.js
+const { renderSummary, renderSection } = POW;   // из person.js
+const { renderPersonTabs, renderCampTabs, clearTabs } = POW;   // из tabs.js
+const { renderCamp } = POW;   // из camp.js
+const { createDrawer } = POW;   // из drawer.js
+const { shortName } = POW;   // из person.js
+const { createRoute } = POW;   // из route.js
+const { raggedEdges } = POW;   // из paper.js
 const $ = id => document.getElementById(id);
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = window.matchMedia('(max-width: 1023px)');
@@ -90,6 +92,8 @@ async function start() {
     bar: $('drawer-bar'), title: $('drawer-title'), count: $('drawer-count'), sheet: $('sheet'),
   });
   $('map-shade').addEventListener('click', () => drawer.collapse());
+  map.bottomCover.set(() => drawer.covered);
+  window.addEventListener('drawerchange', () => map.bottomCover.apply());
   const pencil = createPencil(map);
   // Справка о месте; если открыт человек (или справка от него), путь остаётся на схеме
   const openCamp = campId => {
@@ -262,3 +266,4 @@ async function start() {
 }
 
 start();
+})();

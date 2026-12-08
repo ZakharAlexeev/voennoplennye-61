@@ -4,8 +4,10 @@
    идут подряд по показанным. «Другие названия» на сайте не выводятся.
    ========================================================================== */
 
-import { cap, esc } from './data.js';
 
+(() => {
+'use strict';
+const { cap, esc } = POW;   // из data.js
 function paragraph(text) {
   return `<p class="field__value typed ruled">${esc(cap(text)).replace(/\n+/g, '<br>')}</p>`;
 }
@@ -33,18 +35,24 @@ function peopleList(camp, personById) {
   return `<ol class="route typed ruled">${rows.join('')}</ol>`;
 }
 
-/** Фото места (подписи и источники на сайт не выводятся — решение автора). */
+/** Фото места. Подпись (автор и лицензия) — только у снимков под CC: её требует
+    лицензия (решение автора 08.12.2026); источники на сайт по-прежнему не выводятся. */
 function photo(camp) {
   if (!camp.photo) return '';
   const src = `img/camps/${esc(camp.photo)}`;
+  const credit = camp.photoCredit
+    ? `<figcaption class="photo__credit">${esc(camp.photoCredit)}${camp.photoUrl
+        ? `, <a class="lk" href="${esc(camp.photoUrl)}" target="_blank" rel="noopener">Викисклад</a>` : ''}</figcaption>`
+    : '';
   return `<figure class="photo photo--camp">
       <a href="${src}" target="_blank" rel="noopener" title="Открыть снимок целиком">
         <img src="${src}" alt="Фотография: ${esc(camp.name)}" loading="lazy"></a>
+      ${credit}
     </figure>`;
 }
 
 /** Лист «Справка о месте содержания». */
-export function renderCamp(container, camp, personById) {
+function renderCamp(container, camp, personById) {
   let n = 0;
   const field = (label, body, extra = '') =>
     `<section class="field ${extra}"><h2 class="field__label">${++n}. ${label}</h2>${body}</section>`;
@@ -73,3 +81,6 @@ export function renderCamp(container, camp, personById) {
     ${camp.description ? field('Описание', paragraph(camp.description)) : ''}
     ${camp.people.length ? field('Военнопленные 61 сд в этом лагере', peopleList(camp, personById)) : ''}`;
 }
+
+Object.assign(POW, { renderCamp });
+})();

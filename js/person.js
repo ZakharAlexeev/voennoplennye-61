@@ -3,8 +3,10 @@
    DESIGN.md, 6.2–6.4 и 6.10. Графы — строго по образцу из people.json.
    ========================================================================== */
 
-import { cap, esc } from './data.js';
 
+(() => {
+'use strict';
+const { cap, esc } = POW;   // из data.js
 const EMPTY = 'Сведения не сохранились';
 
 /** Значение графы: машинопись по линовке; пусто — серым «Сведения не сохранились». */
@@ -36,7 +38,7 @@ function photo(p) {
 
 /** Короткое название места для полоски на карте: название без скобок
     («Шталаг 308 (VIII E) Нойгаммер» → «Шталаг 308 Нойгаммер»). Другие названия на сайте не выводятся. */
-export function shortName(camp) {
+function shortName(camp) {
   return camp.name.replace(/\s*\([^)]*\)/g, '').trim();
 }
 
@@ -62,7 +64,7 @@ function routeList(p, campById) {
 }
 
 /** Лист «Сведения о военнопленном» (6.2). */
-export function renderSummary(container, p, campById) {
+function renderSummary(container, p, campById) {
   const s = p.summary;
   container.innerHTML = `
     ${sheetNo(p.n)}
@@ -85,7 +87,7 @@ export function renderSummary(container, p, campById) {
 }
 
 /** Лист раздела (6.4). Пустые графы не показываются; если пусто всё — одна строка. */
-export function renderSection(container, p, section) {
+function renderSection(container, p, section) {
   const filled = section.fields.filter(f => {
     const v = p[f.key];
     return Array.isArray(v) ? v.length : v;
@@ -115,3 +117,6 @@ export function renderSection(container, p, section) {
     </header>
     ${body}`;
 }
+
+Object.assign(POW, { shortName, renderSummary, renderSection });
+})();
