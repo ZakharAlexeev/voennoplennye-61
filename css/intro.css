@@ -59,6 +59,10 @@
    Схема движется так же, как фото. */
 .intro__slide.is-on img, .intro__slide.was-on img{animation:intro-drift 5200ms linear forwards}
 .intro__slide.is-on .scheme, .intro__slide.was-on .scheme{animation:intro-drift-scheme 5200ms linear forwards}
+/* Снимок целиком, без обрезки: по краям — тот же кадр, размытый и притемнённый */
+.intro__slide--fit img{object-fit:contain}
+.intro__slide--fit .intro__fill{position:absolute; inset:-40px; width:calc(100% + 80px); height:calc(100% + 80px);
+  object-fit:cover; filter:grayscale(1) sepia(.25) blur(22px) brightness(.4)}
 @keyframes intro-drift{from{transform:scale(1.015)} to{transform:scale(1)}}
 @keyframes intro-drift-scheme{from{transform:rotate(-.6deg) scale(1.015)} to{transform:rotate(-.6deg) scale(1)}}
 .intro__slide figcaption{
@@ -106,9 +110,10 @@
 @media (max-width:767px){
   .intro__top{flex-basis:50%; padding:20px 18px 44px}
   .intro__logo{left:16px; top:14px; width:112px}
-  .intro__src{left:18px; right:18px; text-align:right}
+  .intro__src{left:12px; right:12px; text-align:center; white-space:nowrap; font-size:min(13px, 3.05vw); letter-spacing:0}
   .intro__slide figcaption{left:14px; bottom:60px; max-width:calc(100% - 28px)}
   .intro__skip{right:14px}
+  .intro__slide--fit img:not(.intro__fill){object-position:50% 12%}   /* подпись снизу не ложится на снимок */
   .intro__slide--scheme figcaption{white-space:normal; width:calc(100% - 28px); text-align:center; bottom:62px}
 }
 @media (prefers-reduced-motion: reduce){
