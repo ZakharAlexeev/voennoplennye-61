@@ -385,10 +385,10 @@ function createRoute(map, markersLayer, hooks) {
         pane: 'tacks', keyboard: !s.start, interactive: !s.start, title: label, alt: label,
         icon: L.icon({
           iconUrl: `img/icons/${s.liberation ? 'tack-liberation' : 'tack'}.svg`,
-          iconSize: [44, 44], iconAnchor: [22, 22], className: 'tack',
+          iconSize: [44, 44], iconAnchor: [22, 22], className: s.camp?.noCard ? 'tack tack--plain' : 'tack',
         }),
       });
-      s.marker.on('click', () => hooks.onOpenCamp(s.camp.id));
+      s.marker.on('click', () => { if (s.camp && !s.camp.noCard) hooks.onOpenCamp(s.camp.id); });   // у района окружения справки нет
       s.marker.on('mouseover', () => { highlight(s.orders[0]); hooks.onHover(s.orders); });
       s.marker.on('mouseout', () => { highlight(null); hooks.onHover(null); });
       layer.addLayer(s.marker);

@@ -19,7 +19,8 @@
 | `data/` | сведения о людях и местах: `people.json`, `camps.json` и те же данные в `*.js` (для открытия с диска) |
 | `tiles/` | подложка карты — готовые картинки, масштабы 4–8 |
 | `img/` | фото, иконки, фактуры |
-| `vendor/` | Leaflet и Leaflet.markercluster |
+| `sound/` | звуки при открытии справки о месте (`js/sound.js`) |
+| `vendor/` | Leaflet (Leaflet.markercluster больше не подключён) |
 | `build.py` | собирает `data/` из таблицы автора |
 | `design/basemap/` | скрипты, которыми нарисована подложка карты |
 
@@ -37,3 +38,12 @@
   (URW) — AGPL-3.0 с исключением для шрифтов (`css/fonts/`); PT Sans — SIL OFL.
 - Фотографии мест — с Викисклада. Снимки под лицензиями CC подписаны на сайте
   (автор, лицензия, ссылка); остальные — общественное достояние.
+- Звуки (`sound/`); вырезаны фрагменты, обработаны как звук на открытой местности.
+  Лай — Freesound, CC0: Mafon2 «Barking dogs» (676407), ivolipa «Group of Dogs Barking»
+  (337101), SpinOpel «Dog barking in the distance» (843416). Окрики — архив звуков BBC
+  (© BBC, лицензия RemArc: только личное, учебное и исследовательское использование):
+  «Goosestep marching, with orders in German» 07008089, 07008090 (с пластинки 78 об.)
+  и 07046199 (1982 г.), https://sound-effects.bbcrewind.co.uk/; и Freesound, CC0:
+  boomerangquest «Los» (237291). Ссылки Freesound: https://freesound.org/s/<номер>/
+- Заставка: схема 63 ск перерисована по архивной; «Бой за деревню» — Д. Бальтерманц
+  (МАММ / МДФ, russiainphoto.ru); лагерь в Ровно — USHMM, из собрания IPN.

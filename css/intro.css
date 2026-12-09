@@ -1,0 +1,118 @@
+/* ==========================================================================
+   Заставка при входе (решение автора 09.12.2026), js/intro.js.
+   Верх — название на фоне еле видной карты, граница — колючая проволока,
+   низ — кадры сменяют друг друга через прозрачность; потом открывается карта.
+   ========================================================================== */
+.intro{display:none}
+.has-intro .intro{
+  display:flex; flex-direction:column;
+  position:fixed; inset:0; z-index:1000; overflow:hidden;
+  background:#0E0F0C; color:var(--paper-slip); cursor:pointer;
+}
+
+/* --- Верх: название --- */
+.intro__top{
+  position:relative; flex:0 0 46%;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:24px 28px 40px; text-align:center;
+  /* карта из тайлов сайта, обесцвечена и притушена: только «слегка виднеется» */
+  background:
+    radial-gradient(ellipse at 50% 55%, rgba(14,15,12,.55), rgba(14,15,12,.92) 75%),
+    url(../img/intro/map.jpg) center 40%/cover;
+}
+.intro__title{
+  margin:0 0 .35em; font:700 clamp(34px, 6.3vw, 96px)/1.05 var(--font-print); text-wrap:balance;
+  letter-spacing:.06em; text-transform:uppercase; color:#EFE6D2;
+  text-shadow:0 2px 18px rgba(0,0,0,.9);
+}
+.intro__sub{
+  max-width:34em; margin:0; font:italic clamp(17px, 2.1vw, 26px)/1.35 var(--font-print);
+  color:#D8CDB5; text-wrap:balance; text-shadow:0 1px 10px rgba(0,0,0,.9);
+}
+.intro__logo{                 /* логотип Поискового движения России — слева сверху */
+  position:absolute; left:28px; top:22px; width:clamp(120px, 13vw, 200px); height:auto;
+  opacity:.92; filter:drop-shadow(0 1px 6px rgba(0,0,0,.8));
+}
+.intro__src{
+  position:absolute; right:28px; bottom:14px; margin:0;
+  font:clamp(13px, 1.2vw, 15px)/1.3 var(--font-print); color:#A99E88; letter-spacing:.02em;
+}
+
+/* --- Граница: проволока лежит на стыке половин --- */
+.intro__wire{position:relative; z-index:2; flex:0 0 34px; margin:-17px 0 -17px; display:block;
+  filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))}
+
+/* --- Низ: смена кадров --- */
+.intro__show{position:relative; flex:1 1 auto; overflow:hidden; background:#0B0B09}
+.intro__slide{
+  position:absolute; inset:0; margin:0; opacity:0;
+  transition:opacity 1200ms ease-in-out;
+}
+.intro__slide.is-on{opacity:1}
+.intro__slide img{
+  width:100%; height:100%; object-fit:cover; display:block;
+  filter:grayscale(1) sepia(.25) contrast(1.05) brightness(.82);
+  transform:scale(1.015);
+}
+/* Медленный отъезд камеры, только в одну сторону: класс was-on держит кадр
+   в конечном положении, пока он гаснет, поэтому обратного «наезда» нет.
+   Схема движется так же, как фото. */
+.intro__slide.is-on img, .intro__slide.was-on img{animation:intro-drift 5200ms linear forwards}
+.intro__slide.is-on .scheme, .intro__slide.was-on .scheme{animation:intro-drift-scheme 5200ms linear forwards}
+@keyframes intro-drift{from{transform:scale(1.015)} to{transform:scale(1)}}
+@keyframes intro-drift-scheme{from{transform:rotate(-.6deg) scale(1.015)} to{transform:rotate(-.6deg) scale(1)}}
+.intro__slide figcaption{
+  position:absolute; left:24px; bottom:16px; max-width:70%; z-index:1; padding:3px 8px;
+  font:13px/1.35 var(--font-print); color:#CFC5AE; background:rgba(10,10,8,.62);
+}
+/* Перерисованная схема 63 ск: как лист из старой книги — желтоватая бумага с пятнами,
+   краска впитана в бумагу (multiply), лист чуть повёрнут, края притемнены */
+.intro__slide--scheme{
+  background:
+    radial-gradient(ellipse 30% 40% at 18% 30%, rgba(150,110,50,.16), transparent 70%),
+    radial-gradient(ellipse 25% 35% at 82% 70%, rgba(150,110,50,.13), transparent 70%),
+    url(../img/texture/paper.png) #D3C6A6;
+  background-size:auto, auto, 384px;
+  box-shadow:inset 0 0 90px rgba(60,40,15,.55), inset 0 0 18px rgba(60,40,15,.35);
+}
+.intro__slide--scheme .scheme{
+  position:absolute; inset:4% 3% 9%; width:94%; height:87%;
+  mix-blend-mode:multiply; opacity:.9; transform:rotate(-.6deg) scale(1.015);
+}
+.intro__slide--scheme figcaption{
+  left:50%; transform:translateX(-50%); bottom:12px; max-width:none; white-space:nowrap;
+  background:none; color:#2E271D; font:italic 16px/1.3 var(--font-print); z-index:2;
+}
+/* файла ещё нет — только подпись по центру */
+.intro__slide.is-missing figcaption{
+  inset:0; max-width:none; display:flex; align-items:center; justify-content:center;
+  padding:0 24px; text-align:center; font:italic 20px/1.4 var(--font-print); color:#7F7766;
+  background:none;
+}
+/* затемнение у проволоки, чтобы кадр «уходил» под неё */
+.intro__show::after{content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(#0E0F0C, rgba(14,15,12,0) 18%, rgba(14,15,12,0) 80%, rgba(14,15,12,.7))}
+
+.intro__skip{
+  position:absolute; right:20px; bottom:14px; z-index:3; height:36px; padding:0 16px;
+  font:15px/1 var(--font-print); color:#D8CDB5; letter-spacing:.04em; cursor:pointer;
+  background:rgba(14,15,12,.55); border:1px solid rgba(216,205,181,.45); border-radius:2px;
+}
+.intro__skip:hover{background:rgba(14,15,12,.85)}
+
+/* уход заставки */
+.intro.is-leaving{opacity:0; transition:opacity 1200ms ease}
+
+@media (max-width:767px){
+  .intro__top{flex-basis:50%; padding:20px 18px 44px}
+  .intro__logo{left:16px; top:14px; width:112px}
+  .intro__src{left:18px; right:18px; text-align:right}
+  .intro__slide figcaption{left:14px; bottom:60px; max-width:calc(100% - 28px)}
+  .intro__skip{right:14px}
+  .intro__slide--scheme figcaption{white-space:normal; width:calc(100% - 28px); text-align:center; bottom:62px}
+}
+@media (prefers-reduced-motion: reduce){
+  .intro__slide img, .intro__slide .scheme{animation:none !important}
+}
+
+.nowrap{white-space:nowrap}

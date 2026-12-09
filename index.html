@@ -8,17 +8,17 @@
 
   <!-- Библиотеки лежат в репозитории (vendor/), без CDN -->
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
 
   <!-- Стили сайта -->
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/map.css">
   <link rel="stylesheet" href="css/sheet.css">
-  <!-- Обложка дела — только при входе на начальный экран (не по ссылке на человека
-       или лагерь). Решаем до отрисовки, чтобы обложка не мелькала -->
+  <link rel="stylesheet" href="css/intro.css">
+  <!-- Заставка — только при входе на начальный экран (не по ссылке на человека
+       или лагерь). Решаем до отрисовки, чтобы заставка не мелькала -->
   <script>
-    if (/^#?\/?$/.test(location.hash)) document.documentElement.classList.add('has-cover');
+    if (/^#?\/?$/.test(location.hash)) document.documentElement.classList.add('has-intro');
   </script>
 </head>
 <body>
@@ -32,6 +32,59 @@
     <filter id="blur-16"><feGaussianBlur stdDeviation="1.6"/></filter>
   </svg>
 
+  <!-- Заставка при входе (js/intro.js): вверху название на фоне карты, под колючей
+       проволокой — смена кадров; через ~5 с сама уходит и открывает карту -->
+  <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <header class="intro__top">
+      <img class="intro__logo" src="img/intro/poisk-logo.svg" alt="Поисковое движение России">
+      <h1 class="intro__title" id="intro-title">Прошедшие через ад</h1>
+      <p class="intro__sub">Судьбы пензенцев, бойцов <span class="nowrap">61-й</span> стрелковой дивизии,
+        узников немецких концлагерей</p>
+      <p class="intro__src">По материалам Государственного архива Пензенской области</p>
+    </header>
+
+    <!-- Колючая проволока: два скрученных провода и шипы через равный шаг -->
+    <svg class="intro__wire" aria-hidden="true" focusable="false" width="100%" height="34">
+      <defs>
+        <pattern id="wire" width="84" height="34" patternUnits="userSpaceOnUse">
+          <g fill="none" stroke-linecap="round">
+            <g stroke="#000" stroke-opacity=".55" stroke-width="3.6" transform="translate(0 1.5)">
+              <path d="M0 17C14 12 28 12 42 17S70 22 84 17"/>
+              <path d="M0 17C14 22 28 22 42 17S70 12 84 17"/>
+              <path d="M35 7L49 27M49 7L35 27"/>
+            </g>
+            <g stroke="#9A9585" stroke-width="2">
+              <path d="M0 17C14 12 28 12 42 17S70 22 84 17"/>
+              <path d="M0 17C14 22 28 22 42 17S70 12 84 17"/>
+              <path d="M35 7L49 27M49 7L35 27"/>
+            </g>
+            <ellipse cx="42" cy="17" rx="3.2" ry="4.6" stroke="#B5B0A0" stroke-width="1.6"/>
+          </g>
+        </pattern>
+      </defs>
+      <rect width="100%" height="34" fill="url(#wire)"/>
+    </svg>
+
+    <div class="intro__show" id="intro-show" aria-hidden="true">
+      <!-- Кадры по порядку. Если файла нет, вместо снимка — подпись на тёмном поле -->
+      <!-- Схема перерисована по схеме, присланной автором (скрипт генерации — разовый) -->
+      <figure class="intro__slide intro__slide--scheme">
+        <svg class="scheme" viewBox="0 0 1226 625" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Схема наступления 63-го стрелкового корпуса, июль 1941 г."><defs><pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#9B3D30"/></pattern><filter id="print" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" result="d"/><feGaussianBlur in="d" stdDeviation=".3" result="b"/><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="3" result="m"/><feColorMatrix in="m" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.9 0 0 0 .55" result="ma"/><feComposite in="b" in2="ma" operator="in"/></filter><style>.s-river{fill:none;stroke:#2B2620;stroke-width:1.5;opacity:.8} .s-riv{font:italic 17px 'Old Standard TT',serif;fill:#2B2620;opacity:.8} .s-river--thin{stroke-width:1.1}.s-road{fill:none;stroke:#2B2620;stroke-width:1.4;opacity:.85}.s-thin{fill:none;stroke:#2B2620;stroke-width:1.6}.s-ink-head{fill:#2B2620}.s-rail{fill:none;stroke:#2B2620;stroke-width:5.5}.s-rail-in{fill:none;stroke:#fff;stroke-width:2.2;stroke-dasharray:13 13} .s-blue{fill:none;stroke:#3B4F80;stroke-width:9;stroke-linecap:round} .s-blue+.s-blue{} .s-front{fill:none;stroke:#9B3D30;stroke-width:5;stroke-dasharray:16 9} .s-red-line{fill:none;stroke:#9B3D30;stroke-width:4} .s-red-tooth{fill:none;stroke:#9B3D30;stroke-width:4} .s-pos{fill:none;stroke:#9B3D30;stroke-width:8;stroke-linecap:round} .s-adv{fill:none;stroke:#9B3D30;stroke-width:4.5;stroke-dasharray:18 9} .s-red-head{fill:#9B3D30} .s-wedge{fill:url(#dots);stroke:#9B3D30;stroke-width:3;stroke-dasharray:12 7} .s-dot{fill:#FFFFFF;stroke:#2B2620;stroke-width:2} .s-station{fill:#FFFFFF;stroke:#2B2620;stroke-width:2} .s-town{font:20px 'Nimbus Sans Narrow','Arial Narrow',sans-serif;fill:#2B2620} .s-town--big{font-size:24px;font-weight:700} .s-unit{font:italic 700 24px 'Old Standard TT',serif;fill:#9B3D30} .s-unit--big{font-size:38px} .s-unit--sm{font-size:20px} .s-unit--blue{fill:#3B4F80;font-size:30px} .s-blue-in{fill:none;stroke:#FFFFFF;stroke-width:3.5;stroke-linecap:round} .s-legend{fill:none;stroke:#2B2620;stroke-width:1.4}.s-leg{font:19px 'Old Standard TT',serif;fill:#2B2620} .s-pos-in{fill:none;stroke:#FFFFFF;stroke-width:3;stroke-linecap:round}</style></defs><g filter="url(#print)"><path class="s-blue" d="M420 30C422.3 32.8 432.8 39.5 434 47C435.2 54.5 430.5 63.7 427 75C423.5 86.3 416.5 102.5 413 115C409.5 127.5 409.5 141.7 406 150C402.5 158.3 399.5 160.5 392 165C384.5 169.5 369.4 172.8 361.2 177C353 181.2 348.4 183.7 343 190C337.6 196.3 337.2 205.8 329 215C320.8 224.2 303.3 233.3 294 245C284.7 256.7 277.7 274.2 273 285C268.3 295.8 269.5 301.7 266 310C262.5 318.3 260.2 328 252 335C243.8 342 222.8 349.2 217 352"/><path class="s-blue" d="M252 385C250.8 390 248.5 401.7 245 415C241.5 428.3 234.5 448.3 231 465C227.5 481.7 225.2 498.3 224 515C222.8 531.7 226.3 550 224 565C221.7 580 218.2 596.3 210 605C201.8 613.7 180.8 615 175 617"/><path class="s-pos" d="M459.2 127C457.8 133.3 452.4 150.3 450.8 165C449.2 179.7 449.4 198.3 449.4 215C449.4 231.7 450.6 256.7 450.8 265"/><path class="s-pos" d="M277.2 277C283.5 280.8 302.9 292 315 300C327.1 308 335.8 315.8 350 325C364.2 334.2 392 350 400.4 355"/><path class="s-pos" d="M224 393C228.7 394.3 242.2 398.2 252 401C261.8 403.8 277.7 408.5 282.8 410"/><path class="s-pos" d="M284.2 465C285.8 461 287.2 447.7 294 441C300.8 434.3 312.7 429.7 324.8 425C336.9 420.3 351.4 416.8 366.8 413C382.2 409.2 408.8 403.8 417.2 402"/><path class="s-pos" d="M422.8 391C427.5 389 439.6 382 450.8 379C462 376 483.5 374 490 373"/><path class="s-blue-in" d="M420 30C422.3 32.8 432.8 39.5 434 47C435.2 54.5 430.5 63.7 427 75C423.5 86.3 416.5 102.5 413 115C409.5 127.5 409.5 141.7 406 150C402.5 158.3 399.5 160.5 392 165C384.5 169.5 369.4 172.8 361.2 177C353 181.2 348.4 183.7 343 190C337.6 196.3 337.2 205.8 329 215C320.8 224.2 303.3 233.3 294 245C284.7 256.7 277.7 274.2 273 285C268.3 295.8 269.5 301.7 266 310C262.5 318.3 260.2 328 252 335C243.8 342 222.8 349.2 217 352"/><path class="s-blue-in" d="M252 385C250.8 390 248.5 401.7 245 415C241.5 428.3 234.5 448.3 231 465C227.5 481.7 225.2 498.3 224 515C222.8 531.7 226.3 550 224 565C221.7 580 218.2 596.3 210 605C201.8 613.7 180.8 615 175 617"/><path class="s-pos-in" d="M459.2 127C457.8 133.3 452.4 150.3 450.8 165C449.2 179.7 449.4 198.3 449.4 215C449.4 231.7 450.6 256.7 450.8 265"/><path class="s-pos-in" d="M277.2 277C283.5 280.8 302.9 292 315 300C327.1 308 335.8 315.8 350 325C364.2 334.2 392 350 400.4 355"/><path class="s-pos-in" d="M224 393C228.7 394.3 242.2 398.2 252 401C261.8 403.8 277.7 408.5 282.8 410"/><path class="s-pos-in" d="M284.2 465C285.8 461 287.2 447.7 294 441C300.8 434.3 312.7 429.7 324.8 425C336.9 420.3 351.4 416.8 366.8 413C382.2 409.2 408.8 403.8 417.2 402"/><path class="s-pos-in" d="M422.8 391C427.5 389 439.6 382 450.8 379C462 376 483.5 374 490 373"/><path class="s-river" d="M987 -70C985.8 -64.2 978.4 -43.3 980 -35C981.6 -26.7 987.5 -24.2 996.8 -20C1006.1 -15.8 1030.6 -16.7 1036 -10C1041.4 -3.3 1031.3 10.8 1029 20C1026.7 29.2 1020.4 35.8 1022 45C1023.6 54.2 1034.1 63.3 1038.8 75C1043.5 86.7 1050.9 104.7 1050 115C1049.1 125.3 1042.1 130 1033.2 137C1024.3 144 1013.1 153.2 996.8 157C980.5 160.8 952 157.8 935.2 160C918.4 162.2 903.9 165 896 170C888.1 175 887.6 182.5 887.6 190C887.6 197.5 893.4 202.5 896 215C898.6 227.5 897.9 252 903 265C908.1 278 925.6 284.7 926.8 293C928 301.3 910 308.8 910 315C910 321.2 929.1 325.5 926.8 330C924.5 334.5 907 340.3 896 342C885 343.7 872.7 342.8 861 340C849.3 337.2 832.8 331.2 826 325C819.2 318.8 826.2 309 820.4 303C814.6 297 801.7 292 791 289C780.3 286 767.7 285 756 285C744.3 285 729.2 284.8 721 289C712.8 293.2 712.4 304 707 310C701.6 316 695.1 320.8 688.8 325C682.5 329.2 672.5 333.3 669.2 335"/><path class="s-river" d="M669.2 335C666.9 338.3 656.6 348 655.2 355C653.8 362 660.8 370.3 660.8 377C660.8 383.7 654.3 388.7 655.2 395C656.1 401.3 664.3 408 666.4 415C668.5 422 668.5 430.3 667.8 437C667.1 443.7 662 450 662.2 455C662.4 460 669.9 461.2 669.2 467C668.5 472.8 661.5 483.3 658 490C654.5 496.7 650.5 500.8 648.2 507C645.9 513.2 643.3 520.3 644 527C644.7 533.7 648.9 541.2 652.4 547C655.9 552.8 658.9 558.2 665 562C671.1 565.8 683 566.2 688.8 570C694.6 573.8 698.1 577.5 700 585C701.9 592.5 697.2 606.3 700 615C702.8 623.7 714 633.3 716.8 637"/><path class="s-river" d="M518 -110C519.2 -105.8 522.7 -97.5 525 -85C527.3 -72.5 528.5 -47.5 532 -35C535.5 -22.5 541.3 -18.3 546 -10C550.7 -1.7 557.7 2.5 560 15C562.3 27.5 559.5 48.3 560 65C560.5 81.7 560.5 102 562.8 115C565.1 128 573.8 133 574 143C574.2 153 564.2 163.5 564.2 175C564.2 186.5 568.9 202 574 212C579.1 222 588 230 595 235C602 240 613.2 237 616 242C618.8 247 612.5 257.8 611.8 265C611.1 272.2 608.1 278.8 611.8 285C615.5 291.2 627 296 634.2 302C641.4 308 649.4 315.5 655.2 321C661 326.5 666.9 332.7 669.2 335"/><path class="s-river" d="M357 -70C355.8 -62.5 352.3 -35 350 -25C347.7 -15 346.5 -15.8 343 -10C339.5 -4.2 333.7 2.5 329 10C324.3 17.5 318.5 25.8 315 35C311.5 44.2 309.9 55.8 308 65C306.1 74.2 303.8 81.7 303.8 90C303.8 98.3 306.1 105.8 308 115C309.9 124.2 313.4 136.7 315 145C316.6 153.3 316.2 158.3 317.8 165C319.4 171.7 322.9 177.5 324.8 185C326.7 192.5 328.1 202 329 210C329.9 218 328.1 224.7 330.4 233C332.7 241.3 341.6 249.7 343 260C344.4 270.3 337.6 284.2 338.8 295C340 305.8 349.3 315 350 325C350.7 335 343 345 343 355C343 365 347.7 375 350 385C352.3 395 355.8 405 357 415C358.2 425 358.2 433.3 357 445C355.8 456.7 348.8 471.7 350 485C351.2 498.3 364 511.7 364 525C364 538.3 348.8 551.7 350 565C351.2 578.3 361.7 594.7 371 605C380.3 615.3 400.2 623.3 406 627"/><path class="s-river s-river--thin" d="M0 270C18.7 271.2 77 274.5 112 277C147 279.5 184.3 282.8 210 285C235.7 287.2 246.2 285.8 266 290C285.8 294.2 312.2 305.3 329 310C345.8 314.7 360.5 316.7 366.8 318"/><path class="s-rail" d="M0 137C35 116.7 140 56.7 210 15C280 -26.7 362.8 -78.8 420 -113C477.2 -147.2 530.8 -177.2 553 -190"/><path class="s-rail" d="M798 15C793.3 27.5 780.5 66.7 770 90C759.5 113.3 746.7 134.2 735 155C723.3 175.8 711 193.3 700 215C689 236.7 676.2 266.7 669.2 285C662.2 303.3 663.4 311.7 658 325C652.6 338.3 643.5 353.3 637 365C630.5 376.7 620 387.2 618.8 395C617.6 402.8 631.6 402 630 412C628.4 422 613.7 439.5 609 455C604.3 470.5 602.7 487.8 602 505C601.3 522.2 604.3 549.2 604.8 558"/><path class="s-rail" d="M0 313C35 323.7 148.2 353.3 210 377C271.8 400.7 329 436.2 371 455C413 473.8 428.2 476.3 462 490C495.8 503.7 546 524.5 574 537C602 549.5 615.3 561.2 630 565C644.7 568.8 656.8 560.8 662.2 560"/><path class="s-rail" d="M662.2 560C668.5 562.8 670.4 570.3 700 577C729.6 583.7 793.3 587.3 840 600C886.7 612.7 956.7 644.2 980 653"/><path class="s-rail" d="M646.8 573L588 623"/><path class="s-rail" d="M674.8 340C690.7 342.5 730.3 353.3 770 355C809.7 356.7 873.1 357.5 912.8 350C952.5 342.5 974.6 325 1008 310C1041.4 295 1078.5 277.5 1113 260C1147.5 242.5 1198.2 214.2 1215.2 205"/><path class="s-rail-in" d="M0 137C35 116.7 140 56.7 210 15C280 -26.7 362.8 -78.8 420 -113C477.2 -147.2 530.8 -177.2 553 -190"/><path class="s-rail-in" d="M798 15C793.3 27.5 780.5 66.7 770 90C759.5 113.3 746.7 134.2 735 155C723.3 175.8 711 193.3 700 215C689 236.7 676.2 266.7 669.2 285C662.2 303.3 663.4 311.7 658 325C652.6 338.3 643.5 353.3 637 365C630.5 376.7 620 387.2 618.8 395C617.6 402.8 631.6 402 630 412C628.4 422 613.7 439.5 609 455C604.3 470.5 602.7 487.8 602 505C601.3 522.2 604.3 549.2 604.8 558"/><path class="s-rail-in" d="M0 313C35 323.7 148.2 353.3 210 377C271.8 400.7 329 436.2 371 455C413 473.8 428.2 476.3 462 490C495.8 503.7 546 524.5 574 537C602 549.5 615.3 561.2 630 565C644.7 568.8 656.8 560.8 662.2 560"/><path class="s-rail-in" d="M662.2 560C668.5 562.8 670.4 570.3 700 577C729.6 583.7 793.3 587.3 840 600C886.7 612.7 956.7 644.2 980 653"/><path class="s-rail-in" d="M646.8 573L588 623"/><path class="s-rail-in" d="M674.8 340C690.7 342.5 730.3 353.3 770 355C809.7 356.7 873.1 357.5 912.8 350C952.5 342.5 974.6 325 1008 310C1041.4 295 1078.5 277.5 1113 260C1147.5 242.5 1198.2 214.2 1215.2 205"/><path class="s-road" d="M0 343C35 353.3 158.7 389.3 210 405C261.3 420.7 273 427 308 437C343 447 378 450.3 420 465C462 479.7 527.3 510 560 525C592.7 540 606.7 550 616 555"/><path class="s-road" d="M1022 0C1027.1 10.8 1044.6 40.8 1052.8 65C1061 89.2 1064.5 120.8 1071 145C1077.5 169.2 1085 190.8 1092 210C1099 229.2 1105.5 246.2 1113 260C1120.5 273.8 1125.8 275.5 1136.8 293C1147.8 310.5 1165.7 341.7 1178.8 365C1191.9 388.3 1209.1 421.7 1215.2 433"/><path class="s-front" d="M830.2 297C825.5 293.8 814.6 282.5 802.2 278C789.8 273.5 771.4 271 756 270C740.6 269 725.4 269.8 709.8 272C694.2 274.2 675 278.2 662.2 283C649.4 287.8 640.3 292.8 632.8 301C625.3 309.2 620.9 321.3 617.4 332C613.9 342.7 614.1 352.8 611.8 365C609.5 377.2 605.5 390 603.4 405C601.3 420 600.1 439.2 599.2 455C598.3 470.8 598.5 483.3 597.8 500C597.1 516.7 593.8 537.8 595 555C596.2 572.2 603.2 595 604.8 603"/><path class="s-red-line" d="M462 157C465.7 151.7 474.6 133.7 484.4 125C494.2 116.3 507 110.2 520.8 105C534.6 99.8 551.1 94.7 567 94C582.9 93.3 600.4 97.2 616 101C631.6 104.8 648.7 111.7 660.8 117C672.9 122.3 684.1 130.3 688.8 133"/><path class="s-red-tooth" d="M468.4 147.9l-7.4 -5.2l5.7 -8.2l7.4 5.2"/><path class="s-red-tooth" d="M488.1 123l-4.3 -7.9l8.8 -4.8l4.3 7.9"/><path class="s-red-tooth" d="M516.3 107.5l-4.3 -7.9l8.8 -4.8l4.3 7.9"/><path class="s-red-tooth" d="M547.1 98.7l-2.1 -8.8l9.7 -2.3l2.1 8.8"/><path class="s-red-tooth" d="M578.6 95.7l1.3 -8.9l9.9 1.4l-1.3 8.9"/><path class="s-red-tooth" d="M610.4 100.2l1.3 -8.9l9.9 1.4l-1.3 8.9"/><path class="s-red-tooth" d="M641 109.9l3 -8.5l9.4 3.4l-3 8.5"/><path class="s-red-tooth" d="M670.5 122.5l4.5 -7.8l8.7 5l-4.5 7.8"/><path class="s-wedge" d="M627.2 307L385.7 308.8L384.5 326.3L627.2 363Z"/><path class="s-red-head" d="M350 315L391.4 300L388.8 335.8Z"/><path class="s-wedge" d="M616 465L454 426.8L446.8 442L593.6 550Z"/><path class="s-red-head" d="M420 420L462 420.9L447.3 451.9Z"/><path class="s-wedge" d="M935.2 169L919.8 36.5L933.4 28.2L1066.8 141Z"/><path class="s-red-head" d="M910 5L942.9 27.8L915 44.7Z"/><path class="s-adv" d="M707 217C694.2 215 656.8 207.7 630 205C603.2 202.3 569.3 201.1 546 201C522.7 200.9 499.3 203.7 490 204.2"/><path class="s-red-head" d="M476 205L506.2 189.4L507.8 217.1Z"/><path class="s-adv" d="M445.2 205C434 200 397.4 183.3 378 175C358.6 166.7 347.7 162.5 329 155C310.3 147.5 283.5 137.5 266 130C248.5 122.5 235.7 119.3 224 110C212.3 100.7 200.7 80 196 74"/><path class="s-red-head" d="M189 65L211.9 77.2L195.2 90.2Z"/><path class="s-adv" d="M329 297C322 294.3 301 286 287 281C273 276 260.2 275.3 245 267C229.8 258.7 210 239.7 196 231C182 222.3 171.1 220.6 161 215C150.9 209.4 139.5 200.3 135.2 197.4"/><path class="s-red-head" d="M128.8 193L154.4 197.6L142.4 215.1Z"/><path class="s-adv" d="M420 411C406 411.7 359.3 415.2 336 415C312.7 414.8 301 413.3 280 410C259 406.7 233.8 400.8 210 395C186.2 389.2 149.3 378.3 137.2 375"/><path class="s-red-head" d="M119 370L146.7 365.8L140.6 387.8Z"/><path class="s-thin" d="M861 163L861 195"/><path class="s-ink-head" d="M861 207L856.1 196L865.9 196Z"/><circle class="s-dot" cx="562.8" cy="143" r="5"/><circle class="s-dot" cx="490" cy="187" r="5"/><circle class="s-dot" cx="175" cy="53" r="5"/><circle class="s-dot" cx="193.2" cy="193" r="5"/><circle class="s-dot" cx="343" cy="280" r="5"/><circle class="s-dot" cx="490" cy="265" r="5"/><circle class="s-dot" cx="585.2" cy="247" r="5"/><circle class="s-dot" cx="637" cy="280" r="5"/><circle class="s-dot" cx="767.2" cy="320" r="5"/><circle class="s-dot" cx="672" cy="331" r="5"/><circle class="s-dot" cx="562.8" cy="378" r="5"/><circle class="s-dot" cx="912.8" cy="350" r="5"/><circle class="s-dot" cx="1113" cy="260" r="5"/><circle class="s-dot" cx="996.8" cy="52" r="5"/><circle class="s-dot" cx="994" cy="150" r="5"/><circle class="s-dot" cx="480.2" cy="393" r="5"/><circle class="s-dot" cx="550.2" cy="418" r="5"/><circle class="s-dot" cx="634.2" cy="412" r="5"/><circle class="s-dot" cx="709.8" cy="485" r="5"/><circle class="s-dot" cx="625.8" cy="512" r="5"/><circle class="s-dot" cx="662.2" cy="558" r="5"/><circle class="s-dot" cx="380.8" cy="615" r="5"/><rect class="s-station" x="314" y="450.5" width="16" height="9" transform="rotate(28 322 455)"/><rect class="s-legend" x="888" y="495" width="326" height="104"/><path class="s-adv" d="M904 521h40"/><path class="s-red-head" d="M956 521l-16 -7v14z"/><path class="s-front" d="M904 553h52"/><path class="s-blue" d="M904 585h52"/><path class="s-blue-in" d="M904 585h52"/><text class="s-riv" x="1010.8" y="65" text-anchor="middle" transform="rotate(-80 1010.8 65)">Днепр</text><text class="s-riv" x="732.2" y="633" text-anchor="middle" transform="rotate(70 732.2 633)">Днепр</text><text class="s-riv" x="543.2" y="35" text-anchor="middle" transform="rotate(-82 543.2 35)">Друть</text><text class="s-riv" x="344.4" y="95" text-anchor="middle" transform="rotate(-84 344.4 95)">Добысна</text><text class="s-riv" x="86.8" y="365" text-anchor="middle" transform="rotate(24 86.8 365)">на Бобруйск</text><text class="s-unit s-unit--blue" x="165.2" y="321" text-anchor="middle">24 тк</text><text class="s-unit s-unit--sm" x="512.4" y="147" text-anchor="middle">сб</text><text class="s-town" x="574.8" y="149" text-anchor="start">Озераны</text><text class="s-town" x="480" y="177" text-anchor="end">Фалевичи</text><text class="s-town" x="187" y="59" text-anchor="start">Старцы</text><text class="s-town" x="193.2" y="177" text-anchor="middle">Волосовичи</text><text class="s-town" x="343" y="264" text-anchor="middle">Филиппковичи</text><text class="s-town" x="500" y="289" text-anchor="start">Тихиничи</text><text class="s-town" x="591.2" y="233" text-anchor="start">Веричев</text><text class="s-town" x="649" y="266" text-anchor="start">Близнецы</text><text class="s-town" x="779.2" y="324" text-anchor="start">Зборово</text><text class="s-town s-town--big" x="686" y="357" text-anchor="start">Рогачёв</text><text class="s-town" x="554.8" y="368" text-anchor="end">Заболотье</text><text class="s-town" x="924.8" y="372" text-anchor="start">Гадиловичи</text><text class="s-town" x="1125" y="282" text-anchor="start">Довск</text><text class="s-town" x="1008.8" y="58" text-anchor="start">Нов. Быхов</text><text class="s-town" x="1008" y="170" text-anchor="start">Шапчицы</text><text class="s-town" x="470.2" y="381" text-anchor="end">Поболово</text><text class="s-town" x="546.2" y="444" text-anchor="middle">Вел. Лес</text><text class="s-town" x="646.2" y="416" text-anchor="start">Лучин</text><text class="s-town" x="721.8" y="489" text-anchor="start">Цупер</text><text class="s-town" x="637.8" y="518" text-anchor="start">Лебедевка</text><text class="s-town s-town--big" x="678.2" y="566" text-anchor="start">Жлобин</text><text class="s-town" x="368.8" y="621" text-anchor="end">Рудня Мал.</text><text class="s-town" x="316" y="485" text-anchor="middle">ст. Кр. Берег</text><text class="s-leg" x="966" y="527">наступление советских войск</text><text class="s-leg" x="966" y="559">исходный рубеж</text><text class="s-leg" x="966" y="591">немецкие войска</text><text class="s-unit" x="714" y="308" text-anchor="middle">61 сд</text><text class="s-unit" x="805" y="391" text-anchor="middle">167 сд</text><text class="s-unit" x="677.6" y="544" text-anchor="middle">154 сд</text><text class="s-unit s-unit--big" x="956.2" y="451" text-anchor="middle">63 ск</text><text class="s-unit" x="1010.8" y="201" text-anchor="middle">102, 187 сд</text><text class="s-unit" x="1002.4" y="245" text-anchor="middle">67 ск</text><text class="s-riv" x="856.8" y="17" text-anchor="middle">на Быхов</text></g></svg>
+        <figcaption>Наступление 63-го стрелкового корпуса, июль 1941 г.</figcaption>
+      </figure>
+      <figure class="intro__slide">
+        <img src="img/intro/2-boytsy.jpg" alt="" style="object-position:50% 60%">
+        <figcaption>Бой за деревню, 1941 г. Фото: Дмитрий Бальтерманц (МАММ / МДФ)</figcaption>
+      </figure>
+      <figure class="intro__slide">
+        <img src="img/intro/3-shtalag.jpg" alt="">
+        <figcaption>Лагерь советских военнопленных в Ровно, 1941 г. Фото: Мемориальный музей Холокоста США (USHMM), из собрания Института национальной памяти (Польша)</figcaption>
+      </figure>
+    </div>
+
+    <button class="intro__skip" id="intro-skip" type="button">К карте</button>
+  </div>
+
   <!-- Стол: сукно под лампой -->
   <div class="desk">
     <!-- Папка дела. Нижняя створка рисуется псевдоэлементом ::before -->
@@ -41,18 +94,6 @@
       <!-- Тесёмки папки (декор) -->
       <img class="tie tie--left" src="img/icons/tie.svg" alt="" aria-hidden="true">
       <img class="tie tie--right" src="img/icons/tie.svg" alt="" aria-hidden="true">
-
-      <!-- Обложка дела: закрытая папка при входе. Нажатие — обложка откидывается (js/cover.js) -->
-      <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
-        <div class="cover__frame" aria-hidden="true"><div class="cover__frame-in"></div></div>
-        <div class="cover__label">
-          <p class="cover__title" id="cover-title">Дело</p>
-          <p class="cover__subject typed ruled">о бывших военнопленных <span class="nowrap">61-й</span> стрелковой дивизии,
-            попавших в плен в августе 1941 года под Рогачёвом</p>
-          <p class="cover__sheets"><span>На</span> <span class="typed cover__n" id="cover-count">13</span> <span id="cover-word">листах</span></p>
-        </div>
-        <button class="cover__open" id="cover-open" type="button">Открыть дело</button>
-      </div>
 
       <!-- Левый лист: схема (карта Leaflet) -->
       <section class="sheet sheet--map" aria-label="Схема мест содержания">
@@ -74,6 +115,13 @@
           <div class="zoom" role="group" aria-label="Масштаб схемы">
             <button type="button" class="zoom__btn" id="zoom-in" aria-label="Приблизить">+</button>
             <button type="button" class="zoom__btn" id="zoom-out" aria-label="Отдалить">−</button>
+            <button type="button" class="zoom__btn zoom__btn--sound" id="sound-toggle" aria-pressed="true" aria-label="Звук включён. Выключить">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>
+                <path class="snd-wave" d="M15.5 9.2c1.2 1.6 1.2 4 0 5.6M18 7c2.3 2.9 2.3 7.1 0 10"/>
+                <path class="snd-off" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>
+              </svg>
+            </button>
           </div>
         </div>
       </section>
@@ -111,7 +159,6 @@
   </div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script src="vendor/markercluster/leaflet.markercluster.js"></script>
   <!-- Обычные скрипты, а не модули: так сайт открывается и двойным щелчком по index.html
        (с флешки, без сервера). Общие функции — в window.POW; порядок важен. -->
   <script>
@@ -127,7 +174,8 @@
   <script defer src="js/camp.js"></script>
   <script defer src="js/map.js"></script>
   <script defer src="js/route.js"></script>
-  <script defer src="js/cover.js"></script>
+  <script defer src="js/sound.js"></script>
+  <script defer src="js/intro.js"></script>
   <script defer src="js/main.js"></script>
 </body>
 </html>

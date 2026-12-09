@@ -38,6 +38,11 @@ function getScriptData(url) {
   });
 }
 
+/* Места без своей метки и справки (решение автора 09.12.2026): район окружения
+   под Рогачёвом — место пленения почти у всех, отдельная метка не нужна (город
+   обведён на схеме). На пути человека точка остаётся, но справку не открывает. */
+const NO_CARD = new Set(['rog']);
+
 /**
  * Возвращает объект:
  *   sections  — образец карточки (разделы и подписи граф);
@@ -52,6 +57,7 @@ async function loadData() {
     getJSON(`${dir}/camps.json`),
   ]);
   const people = [...peopleFile.people].sort((a, b) => a.n - b.n);
+  for (const c of camps) c.noCard = NO_CARD.has(c.id);
   return {
     sections: peopleFile.sections,
     start: peopleFile.start ?? null,     // общая начальная точка пути (Пенза), без номера

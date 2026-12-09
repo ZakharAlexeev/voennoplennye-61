@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Схема: карта Leaflet со своей подложкой, метки лагерей, кластеры.
+   Схема: карта Leaflet со своей подложкой, метки лагерей с выносками.
    DESIGN.md, разделы 6.7, 6.9, 9.
    ========================================================================== */
 
@@ -146,39 +146,87 @@ function addScale(map, footEl) {
 /* Тач-экраны: первое касание метки показывает подсказку, второе — открывает справку */
 const noHover = window.matchMedia('(hover: none)');
 
+/* Метки без кластеров (решение автора 09.12.2026): издалека — мелкие значки
+   условных знаков, ближе — булавки. Если метки налезают друг на друга, они
+   раздвигаются, а к настоящей точке места ведёт тонкая карандашная выноска. */
+const PIN_ZOOM = 6.5;          // с этого масштаба — булавки, мельче — значки
+const DOT = 16;                // окно мелкого значка, px
+const GAP = { dot: 17, pin: 24 };   // меньше этого расстояния головки налезают
+const PIN_HEAD = [7.5, -24];   // центр головки булавки относительно острия, px
+
+/* Мелкий значок — головка той же булавки, видная сверху: рисунок 44×44
+   увеличен до 48 px, в окне 16 px оставлена только головка (центр 22,11) */
+const dotIcon = kind => L.divIcon({
+  className: 'place-dot', iconSize: [DOT, DOT], iconAnchor: [DOT / 2, DOT / 2],
+  html: `<img src="img/icons/marker-${kind}.svg" alt="" width="48" height="48" style="left:${DOT / 2 - 24}px; top:${DOT / 2 - 12}px">`,
+});
+const pinIcon = kind => L.icon({
+  iconUrl: `img/icons/marker-${kind}.svg`,
+  iconSize: [55, 55],            // в 1,25 раза больше рисунка 44×44 (решение автора)
+  iconAnchor: [20, 38],          // остриё иглы в точке (16,30 в рисунке 44×44)
+  className: 'marker',
+});
+
 /**
- * Ставит метки всех мест с координатами в слой с кластерами.
- * onOpen(campId) вызывается при выборе метки.
- * Возвращает { cluster, markers: Map(campId → marker) }.
+ * Раздвигает головки меток (точки в px), пока они не перестанут налезать.
+ * Двигаются только мешающие друг другу; порядок обхода постоянный, поэтому
+ * раскладка одна и та же при каждом открытии.
+ */
+function spread(pts, gap, walls = []) {
+  for (let it = 0; it < 120; it++) {
+    let moved = false;
+    // подписи на карте (Рогачёв): головку, залезшую на подпись, выталкиваем к ближнему краю
+    for (const p of pts) {
+      for (const w of walls) {
+        const x0 = w.min.x - gap / 2, x1 = w.max.x + gap / 2, y0 = w.min.y - gap / 2, y1 = w.max.y + gap / 2;
+        if (p.x <= x0 || p.x >= x1 || p.y <= y0 || p.y >= y1) continue;
+        const d = [p.x - x0, x1 - p.x, p.y - y0, y1 - p.y], k = d.indexOf(Math.min(...d));
+        if (k === 0) p.x = x0; else if (k === 1) p.x = x1; else if (k === 2) p.y = y0; else p.y = y1;
+        moved = true;
+      }
+    }
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i + 1; j < pts.length; j++) {
+        const a = pts[i], b = pts[j];
+        let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+        if (d >= gap) continue;
+        if (d < .01) { const t = (i * 2.4 + j * 1.3); dx = Math.cos(t); dy = Math.sin(t); d = 1; }
+        const push = (gap - d) / 2 + .3;
+        a.x -= dx / d * push; a.y -= dy / d * push;
+        b.x += dx / d * push; b.y += dy / d * push;
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+}
+
+/**
+ * Ставит метки всех мест с координатами. onOpen(campId) вызывается при выборе метки.
+ * Возвращает { cluster, markers: Map(campId → marker), placeOf(campId) }.
+ * cluster — слой меток (имя осталось от кластеров: route.js убирает из него
+ * метки мест пути и возвращает обратно). placeOf — где метка нарисована сейчас:
+ * { latlng, small }; после каждой раскладки карта получает событие 'placeslayout'.
  */
 function addCampMarkers(map, camps, onOpen) {
-  const cluster = L.markerClusterGroup({
-    maxClusterRadius: 40,
-    showCoverageOnHover: false,
-    spiderfyOnMaxZoom: true,
-    iconCreateFunction: c => L.divIcon({
-      className: 'cluster', iconSize: [44, 44],
-      html: `<span>${c.getChildCount()}</span>`,
-    }),
-  });
+  const cluster = L.featureGroup();
+  const leaders = map.createPane('leaders');
+  leaders.style.zIndex = 590;          // под метками
+  leaders.style.pointerEvents = 'none';
+  const leaderLayer = L.layerGroup().addTo(map);
 
   const markers = new Map();
   let lastTapped = null;
+  let small = null;
 
   for (const camp of camps) {
     if (camp.lat == null || camp.lon == null) continue;   // место не установлено
+    if (camp.noCard) continue;                            // без метки и справки (data.js)
     const kind = TYPE_ICON[camp.type] || 'camp';
-    const marker = L.marker([camp.lat, camp.lon], {
-      icon: L.icon({
-        iconUrl: `img/icons/marker-${kind}.svg`,
-        iconSize: [55, 55],            // в 1,25 раза больше рисунка 44×44 (решение автора)
-        iconAnchor: [20, 38],          // остриё иглы в точке (16,30 в рисунке 44×44)
-        className: 'marker',
-      }),
-      alt: camp.name,
-      keyboard: true,
-    });
+    const marker = L.marker([camp.lat, camp.lon], { icon: pinIcon(kind), alt: camp.name, keyboard: true });
     marker.campId = camp.id;
+    marker.kind = kind;
+    marker.home = L.latLng(camp.lat, camp.lon);
     marker.bindTooltip(esc(camp.name), {
       className: 'slip', direction: 'top', offset: [8, -33], opacity: 1,
     });
@@ -195,18 +243,51 @@ function addCampMarkers(map, camps, onOpen) {
     cluster.addLayer(marker);
   }
 
-  // Кластерам — понятное имя для экранных дикторов и клавиатуры
-  map.on('layeradd', e => {
-    const layer = e.layer;
-    if (layer instanceof L.MarkerCluster && layer._icon) {
-      const n = layer.getChildCount();
-      layer._icon.setAttribute('role', 'button');
-      layer._icon.setAttribute('aria-label', `Несколько мест рядом: ${n}. Приблизить`);
+  function layout() {
+    const z = map.getZoom();
+    const nowSmall = z < PIN_ZOOM;
+    const shown = [...markers.values()].filter(m => cluster.hasLayer(m));
+    if (nowSmall !== small) {
+      small = nowSmall;
+      for (const m of markers.values()) {
+        m.setIcon(small ? dotIcon(m.kind) : pinIcon(m.kind));
+        m.getTooltip().options.offset = small ? [0, -8] : [8, -33];
+      }
     }
-  });
+    // считаем по головкам: у булавки головка выше и правее острия
+    const off = small ? L.point(0, 0) : L.point(PIN_HEAD);
+    const home = shown.map(m => map.project(m.home, z).add(off));
+    const pts = home.map(p => p.clone());
+    const walls = (map.placeWalls || []).map(f => f(z));
+    spread(pts, small ? GAP.dot : GAP.pin, walls);
+
+    leaderLayer.clearLayers();
+    shown.forEach((m, i) => {
+      const moved = pts[i].distanceTo(home[i]) > 2;
+      const at = map.unproject(pts[i].subtract(off), z);
+      m.setLatLng(moved ? at : m.home);
+      if (!moved) return;
+      // выноска: от точки места к значку (к острию булавки)
+      L.polyline([m.home, at], { pane: 'leaders', interactive: false, color: '#2B2A28', weight: 1, opacity: .75 }).addTo(leaderLayer);
+      L.circleMarker(m.home, { pane: 'leaders', interactive: false, radius: 1.6, stroke: false, fillColor: '#2B2A28', fillOpacity: .9 }).addTo(leaderLayer);
+    });
+    for (const m of markers.values()) if (!cluster.hasLayer(m)) m.setLatLng(m.home);
+    map.fire('placeslayout');
+  }
+
+  let queued = 0;
+  const relayout = () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; layout(); }); };
+  cluster.on('layeradd layerremove', relayout);
+  map.on('zoomend resize', relayout);
 
   map.addLayer(cluster);
-  return { cluster, markers };
+  layout();
+
+  const placeOf = id => {
+    const m = markers.get(id);
+    return m ? { latlng: m.getLatLng(), small } : null;
+  };
+  return { cluster, markers, placeOf };
 }
 
 /** Кнопки «+» и «−» на листе; гаснут на пределе масштаба. */
@@ -242,16 +323,45 @@ function createPencil(map) {
   return {
     /** onTack — место отмечено кнопкой пути (центр кнопки в точке);
         иначе это булавка, и обвод центрируется на её рисунке, а не на острие */
-    show(lat, lon, { onTack = false } = {}) {
+    show(lat, lon, { onTack = false, small = false } = {}) {
       this.hide();
+      // мелкий значок — обвод поменьше, по центру значка
+      const [size, anchor] = onTack ? [[80, 80], [40, 40]] : small ? [[34, 34], [17, 17]] : [[64, 64], [25, 42]];
       mark = L.marker([lat, lon], {
         pane: 'pencil', interactive: false, keyboard: false,
-        icon: L.icon({ iconUrl: 'img/icons/pencil-circle.svg', iconSize: onTack ? [80, 80] : [64, 64], iconAnchor: onTack ? [40, 40] : [25, 42], className: 'pencil' }),
+        icon: L.icon({ iconUrl: 'img/icons/pencil-circle.svg', iconSize: size, iconAnchor: anchor, className: 'pencil' }),
       }).addTo(map);
     },
     hide() { if (mark) { mark.remove(); mark = null; } },
   };
 }
 
-Object.assign(POW, { INITIAL_BOUNDS, LEGEND, createMap, addScale, addCampMarkers, bindZoomButtons, renderLegend, createPencil });
+/** Рогачёв — главный город района окружения; на подложке его нет.
+    Рисуется поверх меток: подпись над точкой города в манере подложки
+    и красный карандашный обвод, как у выбранного места. Размер в пикселях постоянный,
+    чтобы город был виден сразу при открытии карты (решение автора 09.12.2026). */
+const ROGACHEV = [53.09, 30.05];
+function addRogachev(map) {
+  const pane = map.createPane('landmark');
+  pane.style.zIndex = 640;
+  pane.style.pointerEvents = 'none';
+  L.marker(ROGACHEV, {
+    pane: 'landmark', interactive: false, keyboard: false,
+    icon: L.divIcon({
+      className: 'landmark', iconSize: [116, 62], iconAnchor: [58, 40],
+      // точка привязки — сам город (на ней стоят метки района окружения), подпись над ней, обвод вокруг
+      html: `<svg viewBox="0 0 116 62" width="116" height="62" aria-hidden="true">
+        <path d="M14 38C2 18 60 4 98 14C118 22 114 56 60 58C18 60 2 50 7 34C11 23 28 14 46 12"
+              fill="none" stroke="#B0302A" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>
+        <text x="58" y="30" text-anchor="middle">Рогачёв</text></svg>`,
+    }),
+  }).addTo(map);
+  // метки мест не заходят на подпись (подпись над точкой: 60×18 px, низ на 8 px выше точки)
+  (map.placeWalls ||= []).push(z => {
+    const p = map.project(ROGACHEV, z);
+    return L.bounds(p.add([-31, -26]), p.add([31, -8]));
+  });
+}
+
+Object.assign(POW, { INITIAL_BOUNDS, LEGEND, createMap, addScale, addCampMarkers, bindZoomButtons, renderLegend, createPencil, addRogachev });
 })();

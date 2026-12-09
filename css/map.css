@@ -46,20 +46,11 @@
 }
 .marker:focus-visible{outline:2px solid var(--pencil-blue); outline-offset:-8px; border-radius:50%}
 
-/* --- Кластер --- */
-.cluster{
-  background:url(../img/icons/cluster.svg) center/44px no-repeat;
-  display:grid; place-items:center;
-  font:15px var(--font-type); color:var(--ink);
-  transition:transform 120ms var(--ease-in);
-}
-.cluster span{transform:translate(0,-1px)}
-.cluster:hover span,.cluster:focus-visible span{transform:translate(0,-1px) scale(1.06)}
-.cluster:hover{filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
-.cluster:focus-visible{outline:2px solid var(--pencil-blue); outline-offset:-4px; border-radius:50%}
-/* анимация раскрытия кластера — только transform/opacity */
-.leaflet-cluster-anim .leaflet-marker-icon,.leaflet-cluster-anim .leaflet-marker-shadow{
-  transition:transform .3s var(--ease-out), opacity .3s var(--ease-out)}
+/* --- Мелкий значок места (издалека, вместо булавки; js/map.js) --- */
+.place-dot{overflow:hidden; border-radius:2px}
+.place-dot img{position:absolute; max-width:none; pointer-events:none}
+.place-dot:hover,.place-dot:focus-visible{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
+.place-dot:focus-visible{outline:2px solid var(--pencil-blue); outline-offset:1px}
 
 /* --- Подсказка у метки: бумажная полоска (6.9) --- */
 .leaflet-tooltip.slip{
@@ -97,6 +88,11 @@
 }
 .zoom__btn:hover{background-color:#EFE7D3}
 .zoom__btn:disabled{color:var(--ink-grey); cursor:default}
+.zoom__btn--sound{display:grid; place-items:center}
+.zoom__btn--sound .snd-off{display:none}
+.zoom__btn--sound.is-off{color:var(--ink-grey)}
+.zoom__btn--sound.is-off .snd-wave{display:none}
+.zoom__btn--sound.is-off .snd-off{display:inline}
 
 @media (max-width:767px){
   .zoom__btn{width:44px; height:44px}
@@ -163,6 +159,7 @@
 
 /* Канцелярские кнопки: втыкаются по одной (DESIGN 8.1) */
 .tack{opacity:0}
+.tack--plain{cursor:default}            /* точка пути без справки (район окружения) */
 .tack.is-in{animation:tack-in 240ms var(--ease-in) forwards}
 .tack.is-out{animation:tack-out 220ms var(--ease-out) forwards}
 @keyframes tack-in{
@@ -201,3 +198,9 @@
 }
 .route-slip.is-shifted.is-left::before{left:auto; right:2px}
 .route-slip.is-shifted{clip-path:none}
+
+/* Рогачёв поверх подложки (js/map.js, addRogachev): подпись как у городов на листе */
+.landmark{pointer-events:none}
+.landmark svg{display:block; overflow:visible}
+.landmark text{font:15px 'Nimbus Sans Narrow', 'Arial Narrow', sans-serif; fill:#2A2218;
+  paint-order:stroke; stroke:rgba(214,199,172,.85); stroke-width:3px; stroke-linejoin:round}

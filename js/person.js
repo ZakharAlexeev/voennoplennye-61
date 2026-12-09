@@ -56,9 +56,12 @@ function routeList(p, campById) {
     const period = step.period
       ? `— ${esc(step.period)}`
       : `— <span class="is-grey">срок не установлен</span>`;
+    const name = camp.noCard                 // справки нет — имя без ссылки
+      ? esc(camp.name)
+      : `<a class="route__link" href="#/person/${esc(p.id)}/camp/${esc(camp.id)}">${esc(camp.name)}</a>`;
     return `<li class="route__item" data-order="${step.order}">
       <span class="route__n">${step.order}.</span>
-      <span><a class="route__link" href="#/person/${esc(p.id)}/camp/${esc(camp.id)}">${esc(camp.name)}</a> ${period}</span></li>`;
+      <span>${name} ${period}</span></li>`;
   }).join('');
   return `<ol class="route typed ruled">${items}</ol>`;
 }

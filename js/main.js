@@ -14,7 +14,7 @@
 (() => {
 'use strict';
 const { loadData } = POW;   // из data.js
-const { createMap, addScale, addCampMarkers, bindZoomButtons, renderLegend, createPencil } = POW;   // из map.js
+const { createMap, addScale, addCampMarkers, bindZoomButtons, renderLegend, createPencil, addRogachev } = POW;   // из map.js
 const { renderOpis } = POW;   // из opis.js
 const { renderSummary, renderSection } = POW;   // из person.js
 const { renderPersonTabs, renderCampTabs, clearTabs } = POW;   // из tabs.js
@@ -69,6 +69,7 @@ async function start() {
   // Схема
   const map = createMap($('map'));
   bindZoomButtons(map, $('zoom-in'), $('zoom-out'));
+  POW.bindSoundButton($('sound-toggle'));
   renderLegend($('legend-list'), $('legend'));
   addScale(map, $('map-foot'));
 
@@ -94,6 +95,7 @@ async function start() {
   $('map-shade').addEventListener('click', () => drawer.collapse());
   map.bottomCover.set(() => drawer.covered);
   window.addEventListener('drawerchange', () => map.bottomCover.apply());
+  addRogachev(map);
   const pencil = createPencil(map);
   // Справка о месте; если открыт человек (или справка от него), путь остаётся на схеме
   const openCamp = campId => {
@@ -101,6 +103,19 @@ async function start() {
     go(pid ? `#/person/${pid}/camp/${campId}` : `#/camp/${campId}`);
   };
   const markers = addCampMarkers(map, data.camps, openCamp);
+
+  /* Карандашный обвод открытого места: у кнопки пути — по её центру, иначе вокруг
+     метки там, где она нарисована (метку могли отодвинуть на выноске) */
+  function showPencil() {
+    const camp = state.view === 'camp' ? data.campById.get(state.id) : null;
+    if (!camp || camp.lat == null || camp.lon == null) { pencil.hide(); return; }
+    const person = state.from ? data.personById.get(state.from) : null;
+    if (person?.route.some(s => s.camp === camp.id)) { pencil.show(camp.lat, camp.lon, { onTack: true }); return; }
+    const at = markers.placeOf(camp.id);
+    if (at) pencil.show(at.latlng.lat, at.latlng.lng, { small: at.small });
+    else pencil.show(camp.lat, camp.lon);
+  }
+  map.on('placeslayout', () => { if (state.view === 'camp') showPencil(); });
 
   // Путь человека на схеме; наведение на кнопку подсвечивает пункт графы 5
   const route = createRoute(map, markers, {
@@ -205,10 +220,12 @@ async function start() {
   function showCamp(next, prev) {
     const camp = data.campById.get(next.id);
     const person = next.from ? data.personById.get(next.from) : null;
-    if (!camp || (next.from && !person)) { go(person ? `#/person/${person.id}` : '#/', { replace: true }); return; }
+    if (!camp || camp.noCard || (next.from && !person)) { go(person ? `#/person/${person.id}` : '#/', { replace: true }); return; }
 
     if (prev.view === 'opis') opisScroll = content.scrollTop;
     renderCamp(content, camp, data.personById);
+    // звук места — только когда открыли другое место (js/sound.js)
+    if (!(prev.view === 'camp' && prev.id === camp.id)) POW.playForCamp(camp);
     content.scrollTop = 0;
     renderCampTabs(tabs, camp, person);
     drawer.label(shortName(camp));
@@ -217,10 +234,7 @@ async function start() {
     // путь человека остаётся; без человека — схема без пути, карта на месте
     if (person) route.show(person, data.campById, { animate: !reduceMotion.matches });
     else route.clear();
-    if (camp.lat != null && camp.lon != null) {
-      pencil.show(camp.lat, camp.lon, { onTack: !!person?.route.some(s => s.camp === camp.id) });
-    }
-    else pencil.hide();
+    showPencil();
 
     const sameSheet = prev.view === 'camp' || (prev.view === 'person' && person && prev.id === person.id);
     if (sameSheet) {
@@ -261,8 +275,6 @@ async function start() {
   window.addEventListener('popstate', onRoute);     // назад/вперёд
   window.addEventListener('hashchange', onRoute);   // адрес исправили руками
   onRoute();
-  // обложка дела при входе на начальный экран; после неё фокус — на опись
-  POW.initCover({ count: data.people.length, onOpen: () => $('sheet').focus({ preventScroll: true }) });
 
   // Для отладки из консоли браузера
   window.app = { map, data, route };
