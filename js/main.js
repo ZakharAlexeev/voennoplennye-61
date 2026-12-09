@@ -261,6 +261,8 @@ async function start() {
   window.addEventListener('popstate', onRoute);     // назад/вперёд
   window.addEventListener('hashchange', onRoute);   // адрес исправили руками
   onRoute();
+  // обложка дела при входе на начальный экран; после неё фокус — на опись
+  POW.initCover({ count: data.people.length, onOpen: () => $('sheet').focus({ preventScroll: true }) });
 
   // Для отладки из консоли браузера
   window.app = { map, data, route };

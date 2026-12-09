@@ -15,6 +15,11 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/map.css">
   <link rel="stylesheet" href="css/sheet.css">
+  <!-- Обложка дела — только при входе на начальный экран (не по ссылке на человека
+       или лагерь). Решаем до отрисовки, чтобы обложка не мелькала -->
+  <script>
+    if (/^#?\/?$/.test(location.hash)) document.documentElement.classList.add('has-cover');
+  </script>
 </head>
 <body>
   <!-- SVG-фильтры для машинописи и теней (DESIGN.md, раздел 2) -->
@@ -36,6 +41,18 @@
       <!-- Тесёмки папки (декор) -->
       <img class="tie tie--left" src="img/icons/tie.svg" alt="" aria-hidden="true">
       <img class="tie tie--right" src="img/icons/tie.svg" alt="" aria-hidden="true">
+
+      <!-- Обложка дела: закрытая папка при входе. Нажатие — обложка откидывается (js/cover.js) -->
+      <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
+        <div class="cover__frame" aria-hidden="true"><div class="cover__frame-in"></div></div>
+        <div class="cover__label">
+          <p class="cover__title" id="cover-title">Дело</p>
+          <p class="cover__subject typed ruled">о бывших военнопленных <span class="nowrap">61-й</span> стрелковой дивизии,
+            попавших в плен в августе 1941 года под Рогачёвом</p>
+          <p class="cover__sheets"><span>На</span> <span class="typed cover__n" id="cover-count">13</span> <span id="cover-word">листах</span></p>
+        </div>
+        <button class="cover__open" id="cover-open" type="button">Открыть дело</button>
+      </div>
 
       <!-- Левый лист: схема (карта Leaflet) -->
       <section class="sheet sheet--map" aria-label="Схема мест содержания">
@@ -110,6 +127,7 @@
   <script defer src="js/camp.js"></script>
   <script defer src="js/map.js"></script>
   <script defer src="js/route.js"></script>
+  <script defer src="js/cover.js"></script>
   <script defer src="js/main.js"></script>
 </body>
 </html>
