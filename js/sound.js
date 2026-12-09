@@ -11,11 +11,16 @@
 (() => {
 'use strict';
 
+/* Записи с голосом говорящего (who): подряд один и тот же голос не звучит.
+   a — BBC, с пластинки 78 об. (07008089/90); b — BBC 1982 г. (07046199); c — Freesound */
 const SOUNDS = {
-  dogs: ['sound/dogs-1.mp3', 'sound/dogs-2.mp3', 'sound/dogs-3.mp3'],
-  // окрики разными голосами, идут вперемешку: BBC 1982 г., BBC с пластинки 78 об., Freesound
-  voice: ['sound/voice-1.mp3', 'sound/voice-4.mp3', 'sound/voice-7.mp3', 'sound/voice-3.mp3',
-          'sound/voice-5.mp3', 'sound/voice-6.mp3', 'sound/voice-2.mp3'],
+  dogs: [{ src: 'sound/dogs-1.mp3', who: 'd1' }, { src: 'sound/dogs-2.mp3', who: 'd2' }, { src: 'sound/dogs-3.mp3', who: 'd3' }],
+  voice: [
+    { src: 'sound/voice-1.mp3', who: 'a' }, { src: 'sound/voice-2.mp3', who: 'a' },
+    { src: 'sound/voice-3.mp3', who: 'a' }, { src: 'sound/voice-6.mp3', who: 'a' },
+    { src: 'sound/voice-4.mp3', who: 'b' }, { src: 'sound/voice-5.mp3', who: 'b' },
+    { src: 'sound/voice-7.mp3', who: 'c' },
+  ],
 };
 const SILENT = new Set(['место освобождения', 'выход к своим', 'госпиталь / лазарет']);
 const VOLUME = { dogs: .8, voice: .85 };
@@ -25,14 +30,20 @@ let on = true;
 try { on = localStorage.getItem(KEY) !== 'off'; } catch { /* хранилище недоступно */ }
 
 let turn = 0;                     // лай и речь чередуются
-const next = { dogs: 0, voice: 0 };
+const last = { dogs: null, voice: null };   // что звучало в прошлый раз
+const played = { dogs: new Set(), voice: new Set() };   // уже звучавшие в этом круге
 let playing = null;
 
+/** Случайная запись: не тем же голосом, что в прошлый раз, и по возможности ещё не звучавшая. */
 function pick(kind) {
-  const list = SOUNDS[kind];
-  const src = list[next[kind] % list.length];
-  next[kind]++;
-  return src;
+  const list = SOUNDS[kind], prev = last[kind], seen = played[kind];
+  let pool = list.filter(x => x !== prev && x.who !== prev?.who && !seen.has(x));
+  if (!pool.length) { seen.clear(); pool = list.filter(x => x !== prev && x.who !== prev?.who); }
+  if (!pool.length) pool = list.filter(x => x !== prev);
+  const x = pool[Math.floor(Math.random() * pool.length)];
+  seen.add(x);
+  last[kind] = x;
+  return x.src;
 }
 
 function stop() {
